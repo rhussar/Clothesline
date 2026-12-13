@@ -1,0 +1,4 @@
+/* Описания доступа к папкам в окнах разрешений macOS. */
+"NSDesktopFolderUsageDescription" = "Clothesline следит за папкой, в которую macOS сохраняет ваши скриншоты, чтобы подвешивать их на верёвку.";
+"NSDocumentsFolderUsageDescription" = "Clothesline следит за выбранной вами папкой, чтобы подвешивать новые изображения на верёвку.";
+"NSDownloadsFolderUsageDescription" = "Clothesline следит за выбранной вами папкой, чтобы подвешивать новые изображения на верёвку.";
