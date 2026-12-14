@@ -41,7 +41,11 @@
 "Large" = "Lớn";
 "Bring the line down" = "Kéo dây phơi xuống";
 "When the pointer rests in the menu bar" = "Khi đặt con trỏ ở thanh menu";
-"When something new hangs" = "Khi có mục mới được treo";
+"When you take a screenshot" = "Khi chụp ảnh màn hình";
+"When you copy something" = "Khi sao chép nội dung";
+"Settings" = "Cài đặt";
+"Check for Updates…" = "Kiểm tra bản cập nhật…";
+"Automatically check for updates" = "Tự động kiểm tra bản cập nhật";
 "Over full screen apps" = "Hiển thị đè lên ứng dụng toàn màn hình";
 "Hang what you copy" = "Treo nội dung đã sao chép";
 "Images" = "Hình ảnh";

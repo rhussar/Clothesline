@@ -41,7 +41,11 @@
 "Large" = "Grande";
 "Bring the line down" = "Fai scendere il filo";
 "When the pointer rests in the menu bar" = "Quando il puntatore si ferma nella barra dei menu";
-"When something new hangs" = "Quando si appende qualcosa di nuovo";
+"When you take a screenshot" = "Quando acquisisci un’istantanea dello schermo";
+"When you copy something" = "Quando copi qualcosa";
+"Settings" = "Impostazioni";
+"Check for Updates…" = "Verifica aggiornamenti…";
+"Automatically check for updates" = "Verifica automaticamente gli aggiornamenti";
 "Over full screen apps" = "Sopra le app a tutto schermo";
 "Hang what you copy" = "Appendi ciò che copi";
 "Hang what you copy too?" = "Appendere anche ciò che copi?";

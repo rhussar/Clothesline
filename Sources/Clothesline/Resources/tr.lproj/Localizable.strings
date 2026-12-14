@@ -41,7 +41,11 @@
 "Large" = "Büyük";
 "Bring the line down" = "İpi indir";
 "When the pointer rests in the menu bar" = "İşaretçi menü çubuğunda durduğunda";
-"When something new hangs" = "Yeni bir şey asıldığında";
+"When you take a screenshot" = "Ekran görüntüsü aldığınızda";
+"When you copy something" = "Bir şey kopyaladığınızda";
+"Settings" = "Ayarlar";
+"Check for Updates…" = "Güncellemeleri Denetle…";
+"Automatically check for updates" = "Güncellemeleri otomatik denetle";
 "Over full screen apps" = "Tam ekran uygulamaların üzerinde";
 "Hang what you copy" = "Kopyaladıklarını as";
 "Hang what you copy too?" = "Kopyaladıklarını da as?";

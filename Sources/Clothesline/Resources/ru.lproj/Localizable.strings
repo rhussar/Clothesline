@@ -43,7 +43,11 @@
 "Large" = "Большой";
 "Bring the line down" = "Опускать верёвку вниз";
 "When the pointer rests in the menu bar" = "Когда курсор в строке меню";
-"When something new hangs" = "Когда подвешивается что-то новое";
+"When you take a screenshot" = "При создании снимка экрана";
+"When you copy something" = "При копировании";
+"Settings" = "Настройки";
+"Check for Updates…" = "Проверить наличие обновлений…";
+"Automatically check for updates" = "Автоматически проверять обновления";
 "Over full screen apps" = "Поверх полноэкранных приложений";
 "Hang what you copy" = "Что копируемое подвесить";
 "Hang what you copy too?" = "Что копируемое подвешивать ещё?";

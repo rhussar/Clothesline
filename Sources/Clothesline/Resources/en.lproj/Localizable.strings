@@ -43,7 +43,11 @@
 "Large" = "Large";
 "Bring the line down" = "Bring the line down";
 "When the pointer rests in the menu bar" = "When the pointer rests in the menu bar";
-"When something new hangs" = "When something new hangs";
+"When you take a screenshot" = "When you take a screenshot";
+"When you copy something" = "When you copy something";
+"Settings" = "Settings";
+"Check for Updates…" = "Check for Updates…";
+"Automatically check for updates" = "Automatically check for updates";
 "Over full screen apps" = "Over full screen apps";
 "Hang what you copy" = "Hang what you copy";
 "Hang what you copy too?" = "Hang what you copy too?";

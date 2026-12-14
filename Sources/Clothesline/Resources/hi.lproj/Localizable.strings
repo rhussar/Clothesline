@@ -43,7 +43,11 @@
 "Large" = "बड़ा";
 "Bring the line down" = "रस्सी नीचे लाएँ";
 "When the pointer rests in the menu bar" = "जब पॉइंटर मेनू बार में रुके";
-"When something new hangs" = "जब कुछ नया टँगे";
+"When you take a screenshot" = "स्क्रीनशॉट लेने पर";
+"When you copy something" = "कुछ कॉपी करने पर";
+"Settings" = "सेटिंग्स";
+"Check for Updates…" = "अपडेट की जाँच करें…";
+"Automatically check for updates" = "अपडेट की जाँच अपने आप करें";
 "Over full screen apps" = "फ़ुल स्क्रीन ऐप्स के ऊपर";
 "Hang what you copy" = "जो कॉपी करें, उसे टाँगें";
 "Hang what you copy too?" = "जो कॉपी करें, उसे भी टाँगें?";

@@ -3,14 +3,14 @@ import Carbon
 
 /// Hangs images copied to the clipboard, like a screenshot taken with Control
 /// held or an image copied in Preview. Each one is saved as a PNG in
-/// Clothesline's own folder, so on the line it behaves like any screenshot.
+/// a subfolder of the inbox, outside the screenshot watcher's scan.
 ///
 /// Off until the user turns it on. The pasteboard has no change notification,
 /// so its change count is checked twice a second; what was copied is only read
 /// once its types say it is a picture and nothing else.
 @MainActor
 final class ClipboardWatcher {
-    private let onImage: (URL) -> Void
+    private let onItem: (URL) -> Void
     private var timer: Timer?
     private var lastCount = NSPasteboard.general.changeCount
     /// The last image saved. Some apps put the same image on the clipboard
@@ -62,8 +62,8 @@ final class ClipboardWatcher {
     private static let maxBytes = 64 * 1024 * 1024
     nonisolated private static let maxPixels = 80_000_000
 
-    init(onImage: @escaping (URL) -> Void) {
-        self.onImage = onImage
+    init(onItem: @escaping (URL) -> Void) {
+        self.onItem = onItem
     }
 
     func start() {
@@ -174,7 +174,7 @@ final class ClipboardWatcher {
             try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
             last = (Data(), url)
             lastText = text
-            onImage(url)
+            onItem(url)
         } catch {
             try? fm.removeItem(at: url)
             log.error("Could not save copied text: \(error.localizedDescription, privacy: .public)")
@@ -193,19 +193,21 @@ final class ClipboardWatcher {
     private func save(_ png: Data) {
         if let last, last.png == png, FileManager.default.fileExists(atPath: last.url.path) { return }
         let fm = FileManager.default
-        var url = Inbox.folder.appendingPathComponent("Clipboard \(Self.stamp()).png")
+        let folder = Inbox.folder.appendingPathComponent("Clipboard", isDirectory: true)
+        let stamp = Self.stamp()
+        var url = folder.appendingPathComponent("Clipboard \(stamp).png")
         var n = 2
         while fm.fileExists(atPath: url.path) {
-            url = Inbox.folder.appendingPathComponent("Clipboard \(Self.stamp()) \(n).png")
+            url = folder.appendingPathComponent("Clipboard \(stamp) \(n).png")
             n += 1
         }
         do {
-            try fm.createDirectory(at: Inbox.folder, withIntermediateDirectories: true)
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
             try png.write(to: url, options: .atomic)
             // What people copy can be private: only they can read it.
             try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
             last = (png, url)
-            onImage(url)
+            onItem(url)
         } catch {
             try? fm.removeItem(at: url)
             log.error("Could not save a copied image: \(error.localizedDescription, privacy: .public)")

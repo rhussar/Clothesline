@@ -3,11 +3,15 @@ import Carbon
 import Combine
 import Quartz
 import ServiceManagement
+import Sparkle
 import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let line = Line()
+    private let updater = SPUStandardUpdaterController(
+        startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil
+    )
     private var panel: LinePanel!
     private var statusItem: NSStatusItem!
     private var watcher: ScreenshotWatcher!
@@ -52,21 +56,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// full screen app too, until the line tucks away.
     private var openedOnPurpose = false
 
-    // What brings the line down, from the menu bar's "Bring the line down".
-    // Out of the box, the first two are on and the third off.
-
-    /// Resting the pointer in the menu bar. Off, only the shortcut and the
-    /// menu open it.
+    /// Resting the pointer in the menu bar can bring the line down.
     static var opensFromMenuBar: Bool {
         get { !UserDefaults.standard.bool(forKey: "menuBarRevealOff") }
         set { UserDefaults.standard.set(!newValue, forKey: "menuBarRevealOff") }
     }
 
-    /// Something new hanging shows itself for a moment. Off, it hangs
-    /// quietly and waits for you to bring the line down.
-    static var peeksAtNew: Bool {
+    /// Screenshots and captures from watched folders bring the line down.
+    static var peeksAtScreenshots: Bool {
         get { !UserDefaults.standard.bool(forKey: "quietHang") }
         set { UserDefaults.standard.set(!newValue, forKey: "quietHang") }
+    }
+
+    /// Clipboard items hang without a preview unless the user turns it on.
+    static var peeksAtClipboard: Bool {
+        get { UserDefaults.standard.bool(forKey: "peekAtClipboard") }
+        set { UserDefaults.standard.set(newValue, forKey: "peekAtClipboard") }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -79,7 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Inbox.isEnabled { Inbox.apply() }
         restoreSettingsOnTermination()
         startWatcher()
-        clipboardWatcher = ClipboardWatcher { [weak self] url in self?.hangCapture(url) }
+        clipboardWatcher = ClipboardWatcher { [weak self] url in self?.hangClipboardItem(url) }
         if ClipboardWatcher.isEnabled { clipboardWatcher.start() }
         noteWatcher = NoteWatcher { [weak self] in self?.line.refreshNotes() }
         noteWatcher.start()
@@ -91,6 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         registerSearchShortcut()
 
         setUpStatusItem()
+        updater.startUpdater()
         watchMenuBarClicks()
         watchPutBackKey()
 
@@ -116,8 +122,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.itemsChanged() }
             .store(in: &cancellables)
-        // Photos kept from last time show themselves for a moment.
-        if line.liveCount > 0 { comeDown(on: nil) }
+        if line.liveCount > 0 {
+            wanted = true
+            refresh()
+        }
 
         // Entering or leaving full screen switches Space. Check again once the
         // switch animation has settled.
@@ -385,14 +393,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    /// The line comes down on that screen for a moment, then tucks away.
-    /// Without a screen, it uses the one under the pointer.
-    private func comeDown(on screen: NSScreen?) {
+    /// Readies the line on the capture's screen, or the one under the pointer.
+    private func prepareLine(on screen: NSScreen?, peek: Bool) {
         panel.placeOnScreen(screen)
         updateCapacity()
         wanted = true
         refresh()
-        if Self.peeksAtNew { reveal(peekFor: 2.5) }
+        if peek { reveal(peekFor: 2.5) }
+    }
+
+    private func hangClipboardItem(_ url: URL) {
+        if Self.peeksAtClipboard { prepareLine(on: nil, peek: true) }
+        guard line.hang(url) != nil else {
+            itemsChanged()
+            return
+        }
+        if !wanted {
+            wanted = true
+            refresh()
+        }
     }
 
     // MARK: The capture flying to the line
@@ -412,13 +431,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let screen = from.flatMap { from in
             NSScreen.screens.first { NSMouseInRect(CGPoint(x: from.midX, y: from.midY), $0.frame, false) }
         }
-        // Every capture brings the line down before it hangs, on the screen it
-        // was taken on. On a full line the oldest photo then falls in view as
-        // the new one flies in.
-        comeDown(on: screen)
+        // When previews are on, the oldest photo can fall in view as the new
+        // one flies in.
+        prepareLine(on: screen, peek: Self.peeksAtScreenshots)
         // A screenshot macOS took already played its shutter, so it hangs
-        // without a chime of its own. Copied images and watched folders,
-        // which come with no sound, keep it.
+        // without a chime of its own. Unmarked captures keep the chime.
         guard let id = line.hang(url, quietly: from != nil, flying: from != nil) else {
             // Nothing hung after all, so an empty line goes away again.
             itemsChanged()
@@ -832,7 +849,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Back onto its clip: the line comes down and the photo flies home.
     private func hangBack(_ id: UUID, from frame: CGRect) {
         line.setHeld(id, false)
-        comeDown(on: NSScreen.screens.first { $0.frame.intersects(frame) })
+        prepareLine(on: NSScreen.screens.first { $0.frame.intersects(frame) }, peek: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
             self?.fly(id, from: frame)
         }
@@ -848,7 +865,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let urls = pasteboard.readObjects(forClasses: [NSURL.self],
                                           options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
         guard !urls.isEmpty else { return }
-        comeDown(on: nil)
+        prepareLine(on: nil, peek: true)
         var any = false
         for url in urls {
             let hung = NoteFolder.isTextFile(url) ? NoteFolder.adopt(url) : url
@@ -1138,9 +1155,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(ClosureMenuItem(L("Hang everything back")) { Held.hangEverythingBack() })
         }
 
-        // Where screenshots and other images come from, together.
         menu.addItem(.separator())
-        menu.addItem(.sectionHeader(title: L("Screenshots")))
+        addScreenshotItems(to: addSubmenu(L("Screenshots"), to: menu))
+        addClipboardItems(to: addSubmenu(L("Hang what you copy"), to: menu))
+        addRevealItems(to: addSubmenu(L("Bring the line down"), to: menu))
+        addSettingsItems(to: addSubmenu(L("Settings"), to: menu))
+
+        menu.addItem(.separator())
+        let checkForUpdates = NSMenuItem(
+            title: L("Check for Updates…"),
+            action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
+            keyEquivalent: ""
+        )
+        checkForUpdates.target = updater
+        checkForUpdates.isEnabled = updater.updater.canCheckForUpdates
+        menu.addItem(checkForUpdates)
+        menu.addItem(ClosureMenuItem(L("Quit Clothesline"), key: "q") {
+            NSApp.terminate(nil)
+        })
+    }
+
+    private func addSubmenu(_ title: String, to menu: NSMenu) -> NSMenu {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu(title: title)
+        submenu.autoenablesItems = false
+        item.submenu = submenu
+        menu.addItem(item)
+        return submenu
+    }
+
+    private func addScreenshotItems(to menu: NSMenu) {
         let inbox = ClosureMenuItem(L("Handle screenshots")) { [weak self] in
             self?.setInbox(!Inbox.isEnabled)
         }
@@ -1154,9 +1198,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         copyItem.toolTip = L("Each new screenshot goes to the clipboard as it hangs")
         menu.addItem(copyItem)
 
-        let folderItem = NSMenuItem(title: L("Also watch folders"), action: nil, keyEquivalent: "")
-        let folderMenu = NSMenu()
-        folderMenu.autoenablesItems = false
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(L("Open screenshots folder")) { [weak self] in
+            guard let self else { return }
+            NSWorkspace.shared.open(self.watcher.folder)
+        })
+
+        let folderMenu = addSubmenu(L("Also watch folders"), to: menu)
         let folders = Self.extraFolders
         // Each folder is ticked: a click stops watching it, as with any
         // ticked item. Holding Option turns it into Show in Finder.
@@ -1179,17 +1227,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let add = ClosureMenuItem(L("Add Folder…")) { [weak self] in self?.chooseExtraFolder() }
         add.isEnabled = folders.count < Self.maxExtraFolders
         folderMenu.addItem(add)
-        folderItem.submenu = folderMenu
-        menu.addItem(folderItem)
+    }
 
-        menu.addItem(ClosureMenuItem(L("Open screenshots folder")) { [weak self] in
-            guard let self else { return }
-            NSWorkspace.shared.open(self.watcher.folder)
-        })
-
-        // What you copy, in a section of its own: each kind is its own choice.
-        menu.addItem(.separator())
-        menu.addItem(.sectionHeader(title: L("Hang what you copy")))
+    private func addClipboardItems(to menu: NSMenu) {
         let kinds: [(String, String, ReferenceWritableKeyPath<ClipboardWatcher.Type, Bool>)] = [
             (L("Images"), L("Images you copy hang on the line too"), \.imagesEnabled),
             (L("Text"), L("Text you copy hangs on the line too"), \.textEnabled),
@@ -1204,31 +1244,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.toolTip = tip
             menu.addItem(item)
         }
-        menu.addItem(.separator())
+    }
 
-        let bringDown = NSMenuItem(title: L("Bring the line down"), action: nil, keyEquivalent: "")
-        let options = NSMenu()
+    private func addRevealItems(to menu: NSMenu) {
+        let screenshots = ClosureMenuItem(L("When you take a screenshot")) {
+            AppDelegate.peeksAtScreenshots.toggle()
+        }
+        screenshots.state = Self.peeksAtScreenshots ? .on : .off
+        menu.addItem(screenshots)
+        let clipboard = ClosureMenuItem(L("When you copy something")) {
+            AppDelegate.peeksAtClipboard.toggle()
+        }
+        clipboard.state = Self.peeksAtClipboard ? .on : .off
+        menu.addItem(clipboard)
         let hover = ClosureMenuItem(L("When the pointer rests in the menu bar")) {
             AppDelegate.opensFromMenuBar.toggle()
         }
         hover.state = Self.opensFromMenuBar ? .on : .off
-        options.addItem(hover)
-        let peek = ClosureMenuItem(L("When something new hangs")) {
-            AppDelegate.peeksAtNew.toggle()
-        }
-        peek.state = Self.peeksAtNew ? .on : .off
-        options.addItem(peek)
+        menu.addItem(hover)
+        menu.addItem(.separator())
         let fullScreen = ClosureMenuItem(L("Over full screen apps")) { [weak self] in
             FullScreen.showLineOver.toggle()
             self?.refresh()
         }
         fullScreen.state = FullScreen.showLineOver ? .on : .off
-        options.addItem(fullScreen)
-        bringDown.submenu = options
-        menu.addItem(bringDown)
+        menu.addItem(fullScreen)
+    }
 
-        let keepItem = NSMenuItem(title: L("Keep on line"), action: nil, keyEquivalent: "")
-        let keeps = NSMenu()
+    private func addSettingsItems(to menu: NSMenu) {
+        let sizes = addSubmenu(L("Size"), to: menu)
+        for (size, title) in [(Layout.Size.small, L("Small")), (.medium, L("Medium")), (.large, L("Large"))] {
+            let item = ClosureMenuItem(title) { [weak self] in self?.setSize(size) }
+            item.state = Layout.size == size ? .on : .off
+            sizes.addItem(item)
+        }
+
+        let keeps = addSubmenu(L("Keep on line"), to: menu)
         let fit = ClosureMenuItem(L("As many as fit")) { [weak self] in self?.setKeep(nil) }
         fit.state = Line.keepOnLine == nil ? .on : .off
         keeps.addItem(fit)
@@ -1237,18 +1288,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = Line.keepOnLine == n ? .on : .off
             keeps.addItem(item)
         }
-        keepItem.submenu = keeps
-        menu.addItem(keepItem)
-
-        let sizeItem = NSMenuItem(title: L("Size"), action: nil, keyEquivalent: "")
-        let sizes = NSMenu()
-        for (size, title) in [(Layout.Size.small, L("Small")), (.medium, L("Medium")), (.large, L("Large"))] {
-            let item = ClosureMenuItem(title) { [weak self] in self?.setSize(size) }
-            item.state = Layout.size == size ? .on : .off
-            sizes.addItem(item)
-        }
-        sizeItem.submenu = sizes
-        menu.addItem(sizeItem)
 
         let zoomItem = ClosureMenuItem(L("Zoom on hover")) { [weak self] in
             Zoom.isEnabled.toggle()
@@ -1257,8 +1296,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         zoomItem.state = Zoom.isEnabled ? .on : .off
         menu.addItem(zoomItem)
 
-        let shortcutItem = NSMenuItem(title: L("Shortcut"), action: nil, keyEquivalent: "")
-        let shortcuts = NSMenu()
+        menu.addItem(.separator())
+        let shortcuts = addSubmenu(L("Shortcut"), to: menu)
         // One for showing the line, one for searching it, each with its
         // own Change Shortcut….
         let shortcutKinds: [(String, Shortcut?, () -> Void)] = [
@@ -1273,10 +1312,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             shortcuts.addItem(current)
             shortcuts.addItem(ClosureMenuItem(L("Change Shortcut…"), handler: kind.2))
         }
-        shortcutItem.submenu = shortcuts
-        menu.addItem(shortcutItem)
-
-        menu.addItem(.separator())
 
         let sound = ClosureMenuItem(L("Sounds")) { [weak self] in
             guard let self else { return }
@@ -1292,9 +1327,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(login)
 
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem(L("Quit Clothesline"), key: "q") {
-            NSApp.terminate(nil)
-        })
+        let automaticUpdates = ClosureMenuItem(L("Automatically check for updates")) { [weak self] in
+            self?.updater.updater.automaticallyChecksForUpdates.toggle()
+        }
+        automaticUpdates.state = updater.updater.automaticallyChecksForUpdates ? .on : .off
+        menu.addItem(automaticUpdates)
     }
 
     private static func toggleLaunchAtLogin() {

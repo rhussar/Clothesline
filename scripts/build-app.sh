@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
 DESTINATION="build/Clothesline.app"
-VERSION="1.0.0"
+VERSION="1.0.1"
 
 # Builds one architecture and prints the binary's path.
 # The Command Line Tools for macOS 27 ship an SDK whose SwiftUI needs a macro
@@ -48,6 +48,11 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Clothesline"
 cp -X LICENSE "$APP/Contents/Resources/LICENSE.txt"
 
+SPARKLE_ARTIFACT=".build/artifacts/$(basename "$PWD" | tr '[:upper:]' '[:lower:]')/Sparkle"
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+ditto --norsrc --noextattr "$SPARKLE_ARTIFACT/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" "$SPARKLE"
+cp -X "$SPARKLE_ARTIFACT/LICENSE" "$APP/Contents/Resources/Sparkle-LICENSE.txt"
+
 # Icon
 WORK="$OUT"
 swift scripts/make-icon.swift "$WORK/icon.png"
@@ -79,12 +84,19 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>Clothesline</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array>${LANGUAGES}</array>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
+  <key>SUFeedURL</key><string>https://github.com/rhussar/Clothesline/releases/latest/download/appcast.xml</string>
+  <key>SUPublicEDKey</key><string>fAmKD9cVr/cNdUem0uPkGZUME3E43nTNf8XCMqymUsE=</string>
+  <key>SUEnableAutomaticChecks</key><true/>
+  <key>SUVerifyUpdateBeforeExtraction</key><true/>
+  <key>SURequireSignedFeed</key><true/>
+  <key>SURequireFeedBundleIdentifier</key><true/>
+  <key>SUAllowsPackageUpdates</key><false/>
   <key>NSDesktopFolderUsageDescription</key>
   <string>Clothesline watches the folder where macOS saves your screenshots so it can hang them on the line.</string>
   <key>NSDocumentsFolderUsageDescription</key>
@@ -109,13 +121,17 @@ PLIST
 # set), with the hardened runtime and a secure timestamp that notarization
 # requires. Without one, sign ad hoc so the app still runs locally.
 IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Developer ID Application/{print $2; exit}')}"
-if [ -n "$IDENTITY" ]; then
-  codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
-  echo "Signed with $IDENTITY"
-else
-  codesign --force --deep --sign - "$APP" >/dev/null
-  echo "Signed ad hoc (no Developer ID found)"
+SIGN_FLAGS=(--force --sign "${IDENTITY:--}")
+if [ -n "$IDENTITY" ] && [ "$IDENTITY" != "-" ]; then
+  SIGN_FLAGS+=(--options runtime --timestamp)
 fi
+codesign "${SIGN_FLAGS[@]}" "$SPARKLE/Versions/B/XPCServices/Installer.xpc"
+codesign "${SIGN_FLAGS[@]}" --preserve-metadata=entitlements "$SPARKLE/Versions/B/XPCServices/Downloader.xpc"
+codesign "${SIGN_FLAGS[@]}" "$SPARKLE/Versions/B/Autoupdate"
+codesign "${SIGN_FLAGS[@]}" "$SPARKLE/Versions/B/Updater.app"
+codesign "${SIGN_FLAGS[@]}" "$SPARKLE"
+codesign "${SIGN_FLAGS[@]}" "$APP"
+codesign --verify --deep --strict "$APP"
 mkdir -p build
 rm -rf "$DESTINATION"
 ditto --norsrc --noextattr "$APP" "$DESTINATION"

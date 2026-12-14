@@ -41,7 +41,11 @@
 "Large" = "Μεγάλο";
 "Bring the line down" = "Κατέβασμα του σχοινιού";
 "When the pointer rests in the menu bar" = "Όταν ο δείκτης παραμένει στη γραμμή μενού";
-"When something new hangs" = "Όταν κρεμιέται κάτι νέο";
+"When you take a screenshot" = "Όταν τραβάτε στιγμιότυπο οθόνης";
+"When you copy something" = "Όταν αντιγράφετε κάτι";
+"Settings" = "Ρυθμίσεις";
+"Check for Updates…" = "Έλεγχος για ενημερώσεις…";
+"Automatically check for updates" = "Αυτόματος έλεγχος για ενημερώσεις";
 "Over full screen apps" = "Πάνω από εφαρμογές πλήρους οθόνης";
 "Hang what you copy" = "Κρέμασμα όσων αντιγράφετε";
 "Hang what you copy too?" = "Να κρεμιούνται και όσα αντιγράφετε;";
