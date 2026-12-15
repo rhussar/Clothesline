@@ -1,10 +1,16 @@
+import CoreServices
 import Foundation
 
 /// Watches the folder macOS saves screenshots to and reports new ones.
 /// Clothesline never takes screenshots itself: you keep your usual shortcut
 /// (or CleanShot, or anything else) and the line just picks them up.
 final class ScreenshotWatcher {
+    enum Mode {
+        case screenshots, images, airDrop
+    }
+
     let folder: URL
+    private let mode: Mode
     /// On the Desktop we only accept real screenshots, tagged by macOS with an
     /// extended attribute. In a dedicated folder, any image counts.
     private let onlyTaggedScreenshots: Bool
@@ -13,6 +19,7 @@ final class ScreenshotWatcher {
     private let acceptsRecordings: Bool
     private var known: Set<String>?
     private var source: DispatchSourceFileSystemObject?
+    private var airDropEvents: FSEventStreamRef?
     private var pending: DispatchWorkItem?
     /// A `start()` that is still waiting on the folder, off the main thread.
     private var starting = false
@@ -33,20 +40,20 @@ final class ScreenshotWatcher {
     /// ten minutes, a stalled download or a broken file, is let go.
     private var firstSeen: [URL: Date] = [:]
 
-    private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic", "tif", "tiff", "gif", "webp"]
+    private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic", "heif", "tif", "tiff", "gif", "webp"]
 
     static let desktop = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
 
     /// Watches the folder macOS saves screenshots to, or a given folder.
-    /// `anyImage` takes every new image even on the Desktop, for a folder
-    /// the user chose to watch.
-    init(folder: URL? = nil, anyImage: Bool = false, onNew: @escaping (URL) -> Void, onChange: @escaping () -> Void) {
+    init(folder: URL? = nil, mode: Mode = .screenshots, onNew: @escaping (URL) -> Void, onChange: @escaping () -> Void) {
         self.onNew = onNew
         self.onChange = onChange
+        self.mode = mode
         self.folder = folder ?? Self.screenshotFolder()
-        onlyTaggedScreenshots = !anyImage
+        onlyTaggedScreenshots = mode == .screenshots
             && self.folder.standardizedFileURL.path == Self.desktop.standardizedFileURL.path
-        acceptsRecordings = self.folder.standardizedFileURL.path == Inbox.folder.standardizedFileURL.path
+        acceptsRecordings = mode != .airDrop
+            && self.folder.standardizedFileURL.path == Inbox.folder.standardizedFileURL.path
     }
 
     static func screenshotFolder() -> URL {
@@ -105,7 +112,29 @@ final class ScreenshotWatcher {
         src.setCancelHandler { close(fd) }
         src.resume()
         source = src
+        if mode == .airDrop { watchAirDropMetadata() }
         refresh()
+    }
+
+    /// Downloads can contain the finished image before sharingd sets its
+    /// quarantine attribute. A directory dispatch source misses that change.
+    private func watchAirDropMetadata() {
+        var context = FSEventStreamContext()
+        context.info = Unmanaged.passUnretained(self).toOpaque()
+        let flags = FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
+        guard let stream = FSEventStreamCreate(
+            nil, { _, info, _, _, _, _ in
+                guard let info else { return }
+                Unmanaged<ScreenshotWatcher>.fromOpaque(info).takeUnretainedValue().scheduleScan()
+            }, &context, [folder.path] as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 0.01, flags)
+        else { return }
+        FSEventStreamSetDispatchQueue(stream, .main)
+        if FSEventStreamStart(stream) {
+            airDropEvents = stream
+        } else {
+            FSEventStreamInvalidate(stream)
+            FSEventStreamRelease(stream)
+        }
     }
 
     /// Safe to call while `start()` or a listing is still pending: the file
@@ -120,14 +149,25 @@ final class ScreenshotWatcher {
         pending = nil
         source?.cancel()
         source = nil
+        if let stream = airDropEvents {
+            FSEventStreamStop(stream)
+            FSEventStreamInvalidate(stream)
+            FSEventStreamRelease(stream)
+            airDropEvents = nil
+        }
     }
 
     private func scheduleScan() {
-        pending?.cancel()
-        let work = DispatchWorkItem { [weak self] in self?.refresh() }
+        guard !stopped, pending == nil else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.pending = nil
+            self.refresh()
+        }
         pending = work
-        // macOS writes a hidden temp file and renames it; give it a moment.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
+        // Batch the temporary-file and rename events without letting other
+        // activity in Downloads keep postponing the scan.
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(mode == .airDrop ? 10 : 40), execute: work)
     }
 
     /// Reads the folder off the main thread. Sorting by creation date and
@@ -139,25 +179,30 @@ final class ScreenshotWatcher {
             return
         }
         listing = true
+        let previouslySeen = known
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
             let files = self.listFolder()
-            let settled = files.filter { self.creationDate($0) < self.launchDate }
-            let candidates = files.filter { self.isCandidate($0) }
-            DispatchQueue.main.async { self.adopt(files, settled, candidates) }
+            // A file that has yet to be marked by AirDrop stays eligible
+            // when its quarantine attribute changes after this scan.
+            let tracked = self.mode == .airDrop ? files.filter(self.isCandidate) : files
+            // At startup, ignore existing files but allow captures that arrive
+            // while the folder opens. Later, compare against the last scan.
+            let fresh = tracked.filter { url in
+                let new = previouslySeen.map { !$0.contains(url.path) }
+                    ?? (self.creationDate(url) >= self.launchDate)
+                return new && (self.mode == .airDrop || self.isCandidate(url))
+            }
+            DispatchQueue.main.async { self.adopt(tracked, fresh) }
         }
     }
 
     /// Takes a finished listing, reports what is new, then runs the listing
     /// that was asked for while this one was in flight.
-    private func adopt(_ files: [URL], _ settled: [URL], _ candidates: [URL]) {
+    private func adopt(_ files: [URL], _ fresh: [URL]) {
         listing = false
         guard !stopped else { return }
-        // The first listing adopts everything that was already there when the
-        // app launched. Later ones compare against the previous listing.
         let first = known == nil
-        let base = known ?? Set(settled.map(\.path))
-        let fresh = candidates.filter { !base.contains($0.path) }
         if !fresh.isEmpty { report(fresh) }
         known = Set(files.map(\.path))
         if !first { onChange() }
@@ -268,7 +313,7 @@ final class ScreenshotWatcher {
             } else if length == 0 {
                 return true
             }
-            guard length >= 8 else { return false }
+            guard length >= 8, length <= size - offset else { return false }
             offset += length
         }
         return offset == size
@@ -287,7 +332,45 @@ final class ScreenshotWatcher {
     private func isCandidate(_ url: URL) -> Bool {
         if isRecording(url) { return acceptsRecordings }
         guard Self.imageExtensions.contains(url.pathExtension.lowercased()) else { return false }
+        if mode == .airDrop {
+            return (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+                && isAirDropped(url)
+        }
         return onlyTaggedScreenshots ? isScreenCapture(url) : true
+    }
+
+    /// macOS records the receiving agent in the third quarantine field.
+    private func isAirDropped(_ url: URL) -> Bool {
+        url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return false }
+            var bytes = [UInt8](repeating: 0, count: 512)
+            let count = bytes.withUnsafeMutableBytes {
+                getxattr(path, "com.apple.quarantine", $0.baseAddress, $0.count, 0, XATTR_NOFOLLOW)
+            }
+            guard count > 0 else { return false }
+            let fields = String(decoding: bytes.prefix(count), as: UTF8.self)
+                .split(separator: ";", maxSplits: 3, omittingEmptySubsequences: false)
+            return fields.count >= 3 && fields[2] == "sharingd"
+        }
+    }
+
+    /// Transfer ownership to Clothesline before Finder reveals the download.
+    /// A second drop with the same name must keep both files.
+    static func importAirDrop(_ url: URL, into folder: URL) throws -> URL {
+        let fm = FileManager.default
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = url.deletingPathExtension().lastPathComponent
+        var target = folder.appendingPathComponent(url.lastPathComponent)
+        var suffix = 2
+        while true {
+            do {
+                try fm.moveItem(at: url, to: target)
+                return target
+            } catch let error as CocoaError where error.code == .fileWriteFileExists {
+                target = folder.appendingPathComponent("\(name) \(suffix)").appendingPathExtension(url.pathExtension)
+                suffix += 1
+            }
+        }
     }
 
     private func isScreenCapture(_ url: URL) -> Bool {

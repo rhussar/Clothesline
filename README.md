@@ -19,6 +19,7 @@ Clothesline is a macOS menu-bar app that hangs your recent screenshots at the to
 ## Features
 
 - **Screenshots → Handle screenshots** sends new captures straight to Clothesline's inbox. **Also watch folders** picks up images saved by another screenshot app.
+- **Features → Hang AirDropped Images** moves new AirDropped images from Downloads to Clothesline’s inbox and hangs them on the line. Turn it on in the menu bar and allow Downloads access if macOS asks.
 - **Bring the line down → Over full screen apps** controls top-edge hover and capture previews in full screen. It's on by default. The shortcut and **Show line** work either way.
 - **Check for Updates…** looks for a newer version. Clothesline also checks automatically unless you turn it off in **Settings**.
 - **Open at login** keeps Clothesline available after you restart.

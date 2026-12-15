@@ -43,6 +43,9 @@
 "When the pointer rests in the menu bar" = "Khi đặt con trỏ ở thanh menu";
 "When you take a screenshot" = "Khi chụp ảnh màn hình";
 "When you copy something" = "Khi sao chép nội dung";
+"Features" = "Tính năng";
+"Hang AirDropped Images" = "Treo ảnh nhận qua AirDrop";
+"Hang images that AirDrop saves to Downloads" = "Treo ảnh mà AirDrop lưu vào thư mục Tải về";
 "Settings" = "Cài đặt";
 "Check for Updates…" = "Kiểm tra bản cập nhật…";
 "Automatically check for updates" = "Tự động kiểm tra bản cập nhật";

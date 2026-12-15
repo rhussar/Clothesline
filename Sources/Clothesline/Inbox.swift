@@ -38,6 +38,7 @@ enum Inbox {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("Clothesline/Screenshots", isDirectory: true)
     }()
+    static let airDropFolder = folder.appendingPathComponent("AirDrop", isDirectory: true)
 
     /// The user's choice, kept across launches.
     static var isEnabled: Bool {

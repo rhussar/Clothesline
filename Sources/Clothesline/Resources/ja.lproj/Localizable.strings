@@ -43,6 +43,9 @@
 "When the pointer rests in the menu bar" = "ポインタがメニューバーにとどまったとき";
 "When you take a screenshot" = "スクリーンショットを撮ったとき";
 "When you copy something" = "コピーしたとき";
+"Features" = "機能";
+"Hang AirDropped Images" = "AirDropで受信した画像を掛ける";
+"Hang images that AirDrop saves to Downloads" = "AirDropがダウンロードフォルダに保存した画像を掛けます";
 "Settings" = "設定";
 "Check for Updates…" = "アップデートを確認…";
 "Automatically check for updates" = "アップデートを自動で確認";

@@ -45,6 +45,9 @@
 "When the pointer rests in the menu bar" = "जब पॉइंटर मेनू बार में रुके";
 "When you take a screenshot" = "स्क्रीनशॉट लेने पर";
 "When you copy something" = "कुछ कॉपी करने पर";
+"Features" = "सुविधाएँ";
+"Hang AirDropped Images" = "AirDrop से आई तस्वीरें टाँगें";
+"Hang images that AirDrop saves to Downloads" = "AirDrop जिन तस्वीरों को डाउनलोड फ़ोल्डर में सहेजता है, उन्हें टाँगें";
 "Settings" = "सेटिंग्स";
 "Check for Updates…" = "अपडेट की जाँच करें…";
 "Automatically check for updates" = "अपडेट की जाँच अपने आप करें";

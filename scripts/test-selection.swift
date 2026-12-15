@@ -5,7 +5,10 @@ import UniformTypeIdentifiers
 // Compiled with the production views and model, without AppDelegate or
 // Inbox's screenshot-settings code. All files and preferences are isolated;
 // copying uses a private pasteboard. Nothing watches the user's screenshots.
-enum Inbox { static var folder: URL! }
+enum Inbox {
+    static var folder: URL!
+    static var airDropFolder: URL { folder.appendingPathComponent("AirDrop", isDirectory: true) }
+}
 
 struct CheckFailed: Error { let message: String }
 
@@ -429,7 +432,7 @@ struct CheckFailed: Error { let message: String }
         var reports: [URL] = []
         var changes = 0
         let watchers = (0..<2).map { _ in
-            ScreenshotWatcher(folder: desktop, anyImage: true, onNew: { url in
+            ScreenshotWatcher(folder: desktop, mode: .images, onNew: { url in
                 reports.append(url)
                 // The same gate used by AppDelegate.hangCapture, before
                 // either hanging the photo or starting its flight.
@@ -507,6 +510,76 @@ struct CheckFailed: Error { let message: String }
                   "Undo after copy watcher callbacks preserves the original and restores exactly one card")
     }
 
+    func checkAirDropWatcher() async throws {
+        let fm = FileManager.default
+        let downloads = root.appendingPathComponent("watched-downloads", isDirectory: true)
+        let inbox = root.appendingPathComponent("airdrop-inbox", isDirectory: true)
+        try fm.createDirectory(at: downloads, withIntermediateDirectories: true)
+
+        func tag(_ url: URL, agent: String) throws {
+            let attribute = Array("0081;675dd000;\(agent);\(UUID().uuidString)".utf8)
+            let result = attribute.withUnsafeBytes { bytes in
+                setxattr(url.path, "com.apple.quarantine", bytes.baseAddress, bytes.count, 0, 0)
+            }
+            if result != 0 { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        }
+
+        let existing = try png("Already received.png", in: downloads)
+        try tag(existing, agent: "sharingd")
+        var imports: [URL] = []
+        var importError: Error?
+        let watcher = ScreenshotWatcher(folder: downloads, mode: .airDrop, onNew: { url in
+            do {
+                imports.append(try ScreenshotWatcher.importAirDrop(url, into: inbox))
+            } catch {
+                importError = error
+            }
+        }, onChange: {})
+        watcher.start()
+        defer { watcher.stop() }
+
+        let browser = try png("Browser.png", in: downloads)
+        try tag(browser, agent: "Safari")
+        _ = try png("Untagged.png", in: downloads)
+        let staged = try png("AirDrop staging.png", in: root)
+        try tag(staged, agent: "sharingd")
+        try await Task.sleep(for: .milliseconds(300))
+        let received = downloads.appendingPathComponent("Received.png")
+        try fm.moveItem(at: staged, to: received)
+        let deadline = Date().addingTimeInterval(5)
+        while imports.isEmpty && Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        try check(importError == nil && imports.map(\.lastPathComponent) == [received.lastPathComponent]
+                  && !fm.fileExists(atPath: received.path),
+                  "AirDrop moves a new image to the inbox and skips existing files and browser downloads")
+
+        _ = try png(received.lastPathComponent, in: downloads)
+        try await Task.sleep(for: .milliseconds(300))
+        try tag(received, agent: "sharingd")
+        let lateDeadline = Date().addingTimeInterval(5)
+        while imports.count < 2 && Date() < lateDeadline { try await Task.sleep(for: .milliseconds(50)) }
+        try check(importError == nil && imports.map(\.lastPathComponent) == ["Received.png", "Received 2.png"]
+                  && imports.allSatisfy { fm.fileExists(atPath: $0.path) }
+                  && !fm.fileExists(atPath: received.path),
+                  "A late quarantine attribute imports the image without replacing an earlier copy")
+
+        watcher.stop()
+        let afterStop = try png("After disabling.png", in: downloads)
+        try tag(afterStop, agent: "sharingd")
+        try await Task.sleep(for: .milliseconds(300))
+        try check(imports.count == 2 && fm.fileExists(atPath: afterStop.path),
+                  "Stopping the AirDrop watcher prevents further imports")
+
+        let line = line()
+        line.maxItems = 1
+        let imported = try ScreenshotWatcher.importAirDrop(afterStop, into: Inbox.airDropFolder)
+        guard let id = line.hang(imported, quietly: true) else {
+            throw CheckFailed(message: "Could not hang the imported AirDrop")
+        }
+        _ = line.hang(existing, quietly: true)
+        try check(!line.items.contains { $0.id == id && !$0.falling } && fm.fileExists(atPath: imported.path),
+                  "An AirDropped original stays in the inbox when its card falls off a full line")
+    }
+
     /// A replacement Space window attaches the hosting view before restoring
     /// its width. A pinned knot may then sit beyond the temporary right edge.
     func checkWindowReattachment() throws {
@@ -557,6 +630,7 @@ struct CheckFailed: Error { let message: String }
         Task { @MainActor in
             do {
                 try await checks.checkDesktopWatchers()
+                try await checks.checkAirDropWatcher()
                 print("\(checks.passed) selection checks passed")
                 checks.cleanUp()
                 exit(0)

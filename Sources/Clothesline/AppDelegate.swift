@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Folders chosen in "Also watch folders", like the one another
     /// screenshot app saves to.
     private var folderWatchers: [ScreenshotWatcher] = []
+    private var airDropWatcher: ScreenshotWatcher?
+    private var airDropFocus: (app: NSRunningApplication, expires: TimeInterval)?
     private var clipboardWatcher: ClipboardWatcher!
     private var noteWatcher: NoteWatcher!
     private var signalSources: [DispatchSourceSignal] = []
@@ -84,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Inbox.isEnabled { Inbox.apply() }
         restoreSettingsOnTermination()
         startWatcher()
+        refreshAirDropWatcher()
         clipboardWatcher = ClipboardWatcher { [weak self] url in self?.hangClipboardItem(url) }
         if ClipboardWatcher.isEnabled { clipboardWatcher.start() }
         noteWatcher = NoteWatcher { [weak self] in self?.line.refreshNotes() }
@@ -131,10 +134,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // switch animation has settled.
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
-            workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+            workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
                 MainActor.assumeIsolated {
                     // Opened on purpose counts for the Space it was opened on.
                     if name == NSWorkspace.activeSpaceDidChangeNotification { self?.openedOnPurpose = false }
+                    if name == NSWorkspace.didActivateApplicationNotification {
+                        self?.restoreAirDropFocus(after: notification)
+                    }
                     self?.refresh()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                         self?.refresh()
@@ -199,12 +205,64 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // image both report hangs once.
         for folder in Self.extraFolders {
             let extra = ScreenshotWatcher(
-                folder: folder, anyImage: true,
+                folder: folder, mode: .images,
                 onNew: { [weak self] url in self?.hangCapture(url) },
                 onChange: { [weak self] in self?.line.prune() })
             extra.start()
             folderWatchers.append(extra)
         }
+    }
+
+    private static var hangsAirDroppedImages: Bool {
+        get { UserDefaults.standard.bool(forKey: "hangAirDroppedImages") }
+        set { UserDefaults.standard.set(newValue, forKey: "hangAirDroppedImages") }
+    }
+
+    private func refreshAirDropWatcher() {
+        guard Self.hangsAirDroppedImages else {
+            airDropWatcher?.stop()
+            airDropWatcher = nil
+            airDropFocus = nil
+            return
+        }
+        guard airDropWatcher == nil,
+              let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return }
+        let watcher = ScreenshotWatcher(
+            folder: downloads, mode: .airDrop,
+            onNew: { [weak self] url in self?.hangAirDrop(url) },
+            onChange: { [weak self] in self?.line.prune() })
+        airDropWatcher = watcher
+        watcher.start()
+    }
+
+    private func hangAirDrop(_ url: URL) {
+        do {
+            let imported = try ScreenshotWatcher.importAirDrop(url, into: Inbox.airDropFolder)
+            if let app = NSWorkspace.shared.frontmostApplication,
+               app.activationPolicy == .regular, app.bundleIdentifier != "com.apple.finder" {
+                airDropFocus = (app, ProcessInfo.processInfo.systemUptime + 1)
+            }
+            hangCapture(imported)
+        } catch {
+            NSLog("Clothesline: could not move AirDropped image into the inbox: \(error.localizedDescription)")
+            hangCapture(url)
+        }
+    }
+
+    /// Finder can come forward even when AirDrop's reveal found no file.
+    /// Give focus back if Finder activates immediately after an import and
+    /// there was no recent input that could have opened it on purpose.
+    private func restoreAirDropFocus(after notification: Notification) {
+        guard let focus = airDropFocus else { return }
+        airDropFocus = nil
+        guard ProcessInfo.processInfo.systemUptime < focus.expires,
+              let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+              app.bundleIdentifier == "com.apple.finder", app.isActive,
+              [CGEventType.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown].allSatisfy({
+                  CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) > 0.3
+              })
+        else { return }
+        focus.app.activate()
     }
 
     /// Up to three folders: enough for another screenshot app or an export
@@ -1158,6 +1216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         addScreenshotItems(to: addSubmenu(L("Screenshots"), to: menu))
         addClipboardItems(to: addSubmenu(L("Hang what you copy"), to: menu))
+        addFeatureItems(to: addSubmenu(L("Features"), to: menu))
         addRevealItems(to: addSubmenu(L("Bring the line down"), to: menu))
         addSettingsItems(to: addSubmenu(L("Settings"), to: menu))
 
@@ -1244,6 +1303,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.toolTip = tip
             menu.addItem(item)
         }
+    }
+
+    private func addFeatureItems(to menu: NSMenu) {
+        let airDrop = ClosureMenuItem(L("Hang AirDropped Images")) { [weak self] in
+            AppDelegate.hangsAirDroppedImages.toggle()
+            self?.refreshAirDropWatcher()
+        }
+        airDrop.state = Self.hangsAirDroppedImages ? .on : .off
+        airDrop.toolTip = L("Hang images that AirDrop saves to Downloads")
+        menu.addItem(airDrop)
     }
 
     private func addRevealItems(to menu: NSMenu) {

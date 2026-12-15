@@ -43,6 +43,9 @@
 "When the pointer rests in the menu bar" = "Όταν ο δείκτης παραμένει στη γραμμή μενού";
 "When you take a screenshot" = "Όταν τραβάτε στιγμιότυπο οθόνης";
 "When you copy something" = "Όταν αντιγράφετε κάτι";
+"Features" = "Λειτουργίες";
+"Hang AirDropped Images" = "Κρέμασμα εικόνων από AirDrop";
+"Hang images that AirDrop saves to Downloads" = "Κρέμασμα εικόνων που αποθηκεύει το AirDrop στις Λήψεις";
 "Settings" = "Ρυθμίσεις";
 "Check for Updates…" = "Έλεγχος για ενημερώσεις…";
 "Automatically check for updates" = "Αυτόματος έλεγχος για ενημερώσεις";

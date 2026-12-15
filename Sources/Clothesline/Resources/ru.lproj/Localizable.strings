@@ -45,6 +45,9 @@
 "When the pointer rests in the menu bar" = "Когда курсор в строке меню";
 "When you take a screenshot" = "При создании снимка экрана";
 "When you copy something" = "При копировании";
+"Features" = "Функции";
+"Hang AirDropped Images" = "Развешивать изображения из AirDrop";
+"Hang images that AirDrop saves to Downloads" = "Развешивает изображения, которые AirDrop сохраняет в папку «Загрузки»";
 "Settings" = "Настройки";
 "Check for Updates…" = "Проверить наличие обновлений…";
 "Automatically check for updates" = "Автоматически проверять обновления";

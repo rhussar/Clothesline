@@ -43,6 +43,9 @@
 "When the pointer rests in the menu bar" = "İşaretçi menü çubuğunda durduğunda";
 "When you take a screenshot" = "Ekran görüntüsü aldığınızda";
 "When you copy something" = "Bir şey kopyaladığınızda";
+"Features" = "Özellikler";
+"Hang AirDropped Images" = "AirDrop ile gelen görselleri as";
+"Hang images that AirDrop saves to Downloads" = "AirDrop’un İndirilenler klasörüne kaydettiği görselleri asar";
 "Settings" = "Ayarlar";
 "Check for Updates…" = "Güncellemeleri Denetle…";
 "Automatically check for updates" = "Güncellemeleri otomatik denetle";

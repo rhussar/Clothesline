@@ -43,6 +43,9 @@
 "When the pointer rests in the menu bar" = "指针停在菜单栏时";
 "When you take a screenshot" = "截屏时";
 "When you copy something" = "复制内容时";
+"Features" = "功能";
+"Hang AirDropped Images" = "挂起隔空投送收到的图片";
+"Hang images that AirDrop saves to Downloads" = "挂起隔空投送保存到“下载”文件夹的图片";
 "Settings" = "设置";
 "Check for Updates…" = "检查更新…";
 "Automatically check for updates" = "自动检查更新";

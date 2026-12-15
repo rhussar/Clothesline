@@ -146,7 +146,7 @@ final class Line: ObservableObject {
         // line hung on a wider screen keeps its length here instead of losing
         // several photos to a single capture.
         if liveCount > maxItems, let oldest = oldestLoose {
-            letGo(oldest.id)
+            letGo(oldest)
         }
         save()
         if !quietly { play("Tink", volume: 0.35) }
@@ -531,17 +531,18 @@ final class Line: ObservableObject {
     /// of a full line.
     func trim() {
         while liveCount > maxItems, let oldest = oldestLoose {
-            letGo(oldest.id)
+            letGo(oldest)
         }
         scroll = 0
     }
 
-    /// The oldest photo falling off a full line. Like the cross, a file from
-    /// Clothesline's folder goes to the Trash, or nothing would ever take it out
-    /// of that folder. If the Trash refuses it, it still leaves the line.
-    private func letGo(_ id: UUID) {
-        if isInInbox(id), trash(id, quietly: true, step: nil) { return }
-        drop(id, quietly: true)
+    /// The oldest photo falls off a full line. Automatically clean up inbox
+    /// captures, but keep the original of a file received through AirDrop.
+    private func letGo(_ item: Pegged) {
+        let isAirDrop = item.url.deletingLastPathComponent().standardizedFileURL
+            == Inbox.airDropFolder.standardizedFileURL
+        if !isAirDrop, isInInbox(item.id), trash(item.id, quietly: true, step: nil) { return }
+        drop(item.id, quietly: true)
     }
 
     /// An exported screenshot keeps its macOS tag. Desktop watchers must
@@ -754,7 +755,7 @@ final class Line: ObservableObject {
         // As when something new hangs, a full line lets its oldest photo go,
         // never one that just came back or one you are holding.
         while liveCount > maxItems, let oldest = items.first(where: { !$0.falling && !$0.kept && !$0.held && !back.contains($0.id) }) {
-            letGo(oldest.id)
+            letGo(oldest)
         }
         keepKeptFirst()
         save()

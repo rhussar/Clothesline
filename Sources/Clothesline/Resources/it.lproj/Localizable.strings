@@ -43,6 +43,9 @@
 "When the pointer rests in the menu bar" = "Quando il puntatore si ferma nella barra dei menu";
 "When you take a screenshot" = "Quando acquisisci un’istantanea dello schermo";
 "When you copy something" = "Quando copi qualcosa";
+"Features" = "Funzionalità";
+"Hang AirDropped Images" = "Appendere le immagini ricevute via AirDrop";
+"Hang images that AirDrop saves to Downloads" = "Appende le immagini che AirDrop salva in Download";
 "Settings" = "Impostazioni";
 "Check for Updates…" = "Verifica aggiornamenti…";
 "Automatically check for updates" = "Verifica automaticamente gli aggiornamenti";
