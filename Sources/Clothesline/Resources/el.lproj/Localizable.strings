@@ -8,13 +8,23 @@
 "Hide line" = "Απόκρυψη σχοινιού";
 "Show line" = "Εμφάνιση σχοινιού";
 "Take everything down" = "Κατέβασμα όλων";
+"Deleted Screenshots" = "Διαγραμμένα στιγμιότυπα";
+"Kept for 30 days" = "Διατηρούνται για 30 ημέρες";
+"Open folder" = "Άνοιγμα φακέλου";
+"Copy deleted screenshots folder path" = "Αντιγραφή διαδρομής φακέλου διαγραμμένων στιγμιοτύπων";
+"Restore files…" = "Επαναφορά αρχείων…";
+"Restore" = "Επαναφορά";
+"Choose deleted files to restore to their original folders." = "Επιλέξτε διαγραμμένα αρχεία για επαναφορά στους αρχικούς τους φακέλους.";
+"Could not restore some files" = "Δεν ήταν δυνατή η επαναφορά ορισμένων αρχείων";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "Μετακίνηση των μη καρφιτσωμένων αρχείων του Clothesline στα Διαγραμμένα στιγμιότυπα και αφαίρεση των άλλων μη καρφιτσωμένων στοιχείων από το σχοινί.";
 "Put back" = "Επαναφορά";
 "Screenshots" = "Στιγμιότυπα οθόνης";
-"Handle screenshots" = "Διαχείριση στιγμιοτύπων οθόνης";
+"Save screenshots to Clothesline" = "Αποθήκευση στιγμιοτύπων στο Clothesline";
 "Screenshots hang instantly and skip the Desktop" = "Τα στιγμιότυπα κρεμιούνται αμέσως, χωρίς να αποθηκεύονται στο Γραφείο εργασίας";
 "Copy each screenshot" = "Αντιγραφή κάθε στιγμιοτύπου";
 "Each new screenshot goes to the clipboard as it hangs" = "Κάθε νέο στιγμιότυπο αντιγράφεται στο πρόχειρο μόλις κρεμαστεί";
 "Open screenshots folder" = "Άνοιγμα φακέλου στιγμιοτύπων οθόνης";
+"Copy screenshots folder path" = "Αντιγραφή διαδρομής φακέλου στιγμιοτύπων οθόνης";
 "Sounds" = "Ήχοι";
 "Open at login" = "Άνοιγμα κατά τη σύνδεση";
 "Quit Clothesline" = "Τερματισμός Clothesline";
@@ -23,13 +33,12 @@
 "Keep on line" = "Διατήρηση στο σχοινί";
 "As many as fit" = "Όσες χωρούν";
 "%d photos" = "%d φωτογραφίες";
-"Also watch folders" = "Παρακολούθηση επιπλέον φακέλων";
+"Watch folders" = "Παρακολούθηση φακέλων";
 "Add Folder…" = "Προσθήκη φακέλου…";
 "Watch" = "Παρακολούθηση";
 "Show “%@” in Finder" = "Εμφάνιση του «%@» στο Finder";
 "New images saved to this folder will hang on the line." = "Οι νέες εικόνες που αποθηκεύονται σε αυτόν τον φάκελο θα κρεμιούνται στο σχοινί.";
-"Shortcut" = "Συντόμευση";
-"Change Shortcut…" = "Αλλαγή συντόμευσης…";
+"Keyboard shortcuts" = "Συντομεύσεις πληκτρολογίου";
 "Change Shortcut" = "Αλλαγή συντόμευσης";
 "None" = "Καμία";
 "Space" = "Διάστημα";
@@ -39,20 +48,26 @@
 "Small" = "Μικρό";
 "Medium" = "Μεσαίο";
 "Large" = "Μεγάλο";
-"Bring the line down" = "Κατέβασμα του σχοινιού";
-"When the pointer rests in the menu bar" = "Όταν ο δείκτης παραμένει στη γραμμή μενού";
-"When you take a screenshot" = "Όταν τραβάτε στιγμιότυπο οθόνης";
-"When you copy something" = "Όταν αντιγράφετε κάτι";
-"Features" = "Λειτουργίες";
+"On hover at the top center" = "Όταν ο δείκτης βρίσκεται στο επάνω κέντρο";
+"After new captures or imports" = "Μετά από νέες λήψεις ή εισαγωγές";
+"After hanging copied items" = "Όταν κρεμιούνται αντιγραμμένα στοιχεία";
 "Hang AirDropped Images" = "Κρέμασμα εικόνων από AirDrop";
 "Hang images that AirDrop saves to Downloads" = "Κρέμασμα εικόνων που αποθηκεύει το AirDrop στις Λήψεις";
 "Settings" = "Ρυθμίσεις";
 "Check for Updates…" = "Έλεγχος για ενημερώσεις…";
 "Automatically check for updates" = "Αυτόματος έλεγχος για ενημερώσεις";
 "Over full screen apps" = "Πάνω από εφαρμογές πλήρους οθόνης";
-"Hang what you copy" = "Κρέμασμα όσων αντιγράφετε";
+"Clipboard" = "Πρόχειρο";
+"Hang copied images" = "Κρέμασμα αντιγραμμένων εικόνων";
+"Hang copied text" = "Κρέμασμα αντιγραμμένου κειμένου";
+"Hang copied links" = "Κρέμασμα αντιγραμμένων συνδέσμων";
+"Appearance and sound" = "Εμφάνιση και ήχος";
+"Other image sources" = "Άλλες πηγές εικόνων";
+"App" = "Εφαρμογή";
+"Stop watching “%@”" = "Διακοπή παρακολούθησης του «%@»";
+"%@ (%@)…" = "%@ (%@)…";
 "Hang what you copy too?" = "Να κρεμιούνται και όσα αντιγράφετε;";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Οι εικόνες, τα κείμενα και οι σύνδεσμοι που αντιγράφετε μπορούν επίσης να κρεμιούνται στο σχοινί: το κείμενο ως σημείωση και ο σύνδεσμος με τον ιστότοπό του. Παραμένουν σε αυτό το Mac και δεν αποθηκεύεται ποτέ τίποτα από πεδίο συνθηματικού. Μπορείτε να το αλλάξετε όποτε θέλετε από την επιλογή «Κρέμασμα όσων αντιγράφετε» στη γραμμή μενού.";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "Οι εικόνες, τα κείμενα και οι σύνδεσμοι που αντιγράφετε μπορούν επίσης να κρεμιούνται στο σχοινί: το κείμενο ως σημείωση και ο σύνδεσμος με τον ιστότοπό του. Παραμένουν σε αυτό το Mac και δεν αποθηκεύεται ποτέ τίποτα από πεδίο συνθηματικού. Μπορείτε να το αλλάξετε όποτε θέλετε από την επιλογή «Πρόχειρο» στη γραμμή μενού.";
 "Images" = "Εικόνες";
 "Text" = "Κείμενο";
 "Links" = "Σύνδεσμοι";
@@ -74,7 +89,7 @@
 "Save to Desktop" = "Αποθήκευση στο Γραφείο εργασίας";
 "Discard" = "Αφαίρεση";
 "Take down" = "Κατέβασμα";
-"Move to Trash" = "Μετακίνηση στον Κάδο";
+"Move to Deleted Screenshots" = "Μετακίνηση στα διαγραμμένα στιγμιότυπα";
 "Take down everything to the left" = "Κατέβασμα όλων στα αριστερά";
 "Take down everything to the right" = "Κατέβασμα όλων στα δεξιά";
 
@@ -107,7 +122,7 @@
 "Links you copy hang on the line too" = "Οι σύνδεσμοι που αντιγράφετε κρεμιούνται και αυτοί στο σχοινί";
 
 /* Searching the line */
-"Search the line" = "Αναζήτηση στο σχοινί";
+"Search screenshots" = "Αναζήτηση στιγμιοτύπων οθόνης";
 "%d of %d" = "%d από %d";
 
 /* Zoom on hover */

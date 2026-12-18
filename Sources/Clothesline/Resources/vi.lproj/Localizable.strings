@@ -8,13 +8,23 @@
 "Hide line" = "Ẩn dây phơi";
 "Show line" = "Hiện dây phơi";
 "Take everything down" = "Gỡ hết xuống";
+"Deleted Screenshots" = "Ảnh chụp đã xóa";
+"Kept for 30 days" = "Giữ trong 30 ngày";
+"Open folder" = "Mở thư mục";
+"Copy deleted screenshots folder path" = "Sao chép đường dẫn ảnh chụp đã xóa";
+"Restore files…" = "Khôi phục tệp…";
+"Restore" = "Khôi phục";
+"Choose deleted files to restore to their original folders." = "Chọn các tệp đã xóa để khôi phục về thư mục ban đầu.";
+"Could not restore some files" = "Không thể khôi phục một số tệp";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "Chuyển tệp Clothesline chưa ghim vào Ảnh chụp đã xóa và gỡ các mục chưa ghim khác khỏi dây phơi.";
 "Put back" = "Treo lại";
 "Screenshots" = "Ảnh chụp màn hình";
-"Handle screenshots" = "Quản lý ảnh chụp màn hình";
+"Save screenshots to Clothesline" = "Lưu ảnh chụp màn hình vào Clothesline";
 "Screenshots hang instantly and skip the Desktop" = "Ảnh chụp được treo ngay và không lưu ra Màn hình nền";
 "Copy each screenshot" = "Sao chép mỗi ảnh chụp";
 "Each new screenshot goes to the clipboard as it hangs" = "Mỗi ảnh chụp mới được sao chép vào bộ nhớ tạm khi được treo";
 "Open screenshots folder" = "Mở thư mục ảnh chụp";
+"Copy screenshots folder path" = "Sao chép đường dẫn thư mục ảnh chụp";
 "Sounds" = "Âm thanh";
 "Open at login" = "Mở khi đăng nhập";
 "Quit Clothesline" = "Thoát Clothesline";
@@ -23,13 +33,12 @@
 "Keep on line" = "Giữ trên dây";
 "As many as fit" = "Vừa đủ chiều ngang";
 "%d photos" = "%d ảnh";
-"Also watch folders" = "Theo dõi thêm thư mục";
+"Watch folders" = "Theo dõi thư mục";
 "Add Folder…" = "Thêm thư mục…";
 "Watch" = "Theo dõi";
 "Show “%@” in Finder" = "Hiển thị “%@” trong Finder";
 "New images saved to this folder will hang on the line." = "Ảnh mới lưu vào thư mục này sẽ được treo lên dây phơi.";
-"Shortcut" = "Phím tắt";
-"Change Shortcut…" = "Đổi phím tắt…";
+"Keyboard shortcuts" = "Phím tắt bàn phím";
 "Change Shortcut" = "Đổi phím tắt";
 "None" = "Không có";
 "Space" = "Space";
@@ -39,18 +48,24 @@
 "Small" = "Nhỏ";
 "Medium" = "Trung bình";
 "Large" = "Lớn";
-"Bring the line down" = "Kéo dây phơi xuống";
-"When the pointer rests in the menu bar" = "Khi đặt con trỏ ở thanh menu";
-"When you take a screenshot" = "Khi chụp ảnh màn hình";
-"When you copy something" = "Khi sao chép nội dung";
-"Features" = "Tính năng";
+"On hover at the top center" = "Khi giữ con trỏ ở giữa cạnh trên";
+"After new captures or imports" = "Sau khi chụp hoặc nhập nội dung mới";
+"After hanging copied items" = "Sau khi treo mục đã sao chép";
 "Hang AirDropped Images" = "Treo ảnh nhận qua AirDrop";
 "Hang images that AirDrop saves to Downloads" = "Treo ảnh mà AirDrop lưu vào thư mục Tải về";
 "Settings" = "Cài đặt";
 "Check for Updates…" = "Kiểm tra bản cập nhật…";
 "Automatically check for updates" = "Tự động kiểm tra bản cập nhật";
 "Over full screen apps" = "Hiển thị đè lên ứng dụng toàn màn hình";
-"Hang what you copy" = "Treo nội dung đã sao chép";
+"Clipboard" = "Bảng nhớ tạm";
+"Hang copied images" = "Treo ảnh đã sao chép";
+"Hang copied text" = "Treo văn bản đã sao chép";
+"Hang copied links" = "Treo liên kết đã sao chép";
+"Appearance and sound" = "Giao diện và âm thanh";
+"Other image sources" = "Nguồn ảnh khác";
+"App" = "Ứng dụng";
+"Stop watching “%@”" = "Ngừng theo dõi “%@”";
+"%@ (%@)…" = "%@ (%@)…";
 "Images" = "Hình ảnh";
 "Text" = "Văn bản";
 "Links" = "Liên kết";
@@ -72,7 +87,7 @@
 "Save to Desktop" = "Lưu vào Màn hình nền";
 "Discard" = "Bỏ đi";
 "Take down" = "Gỡ khỏi dây";
-"Move to Trash" = "Chuyển vào Thùng rác";
+"Move to Deleted Screenshots" = "Chuyển vào Ảnh chụp đã xóa";
 "Take down everything to the left" = "Gỡ hết phía bên trái";
 "Take down everything to the right" = "Gỡ hết phía bên phải";
 
@@ -105,7 +120,7 @@
 "Links you copy hang on the line too" = "Liên kết bạn sao chép cũng được treo lên dây";
 
 /* Searching the line */
-"Search the line" = "Tìm trên dây phơi";
+"Search screenshots" = "Tìm ảnh chụp màn hình";
 "%d of %d" = "%d / %d";
 
 /* Zoom on hover */
@@ -113,4 +128,4 @@
 
 /* Offered once: hang what you copy */
 "Hang what you copy too?" = "Treo cả nội dung bạn sao chép?";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Hình ảnh, văn bản và liên kết bạn sao chép cũng có thể được treo lên dây phơi: văn bản thành một ghi chú, liên kết kèm tên trang web. Chúng chỉ nằm trên máy Mac này, và không bao giờ lưu lại nội dung từ ô nhập mật khẩu. Bạn có thể thay đổi bất cứ lúc nào tại mục Treo nội dung đã sao chép trên thanh menu.";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "Hình ảnh, văn bản và liên kết bạn sao chép cũng có thể được treo lên dây phơi: văn bản thành một ghi chú, liên kết kèm tên trang web. Chúng chỉ nằm trên máy Mac này, và không bao giờ lưu lại nội dung từ ô nhập mật khẩu. Bạn có thể thay đổi bất cứ lúc nào tại mục Bảng nhớ tạm trên thanh menu.";

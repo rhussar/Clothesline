@@ -8,13 +8,23 @@
 "Hide line" = "İpi gizle";
 "Show line" = "İpi göster";
 "Take everything down" = "Hepsini indir";
+"Deleted Screenshots" = "Silinen Ekran Görüntüleri";
+"Kept for 30 days" = "30 gün saklanır";
+"Open folder" = "Klasörü aç";
+"Copy deleted screenshots folder path" = "Silinen ekran görüntüleri klasörünün yolunu kopyala";
+"Restore files…" = "Dosyaları geri yükle…";
+"Restore" = "Geri yükle";
+"Choose deleted files to restore to their original folders." = "Özgün klasörlerine geri yüklenecek silinen dosyaları seçin.";
+"Could not restore some files" = "Bazı dosyalar geri yüklenemedi";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "Sabitlenmemiş Clothesline dosyalarını Silinen Ekran Görüntüleri’ne taşır ve diğer sabitlenmemiş öğeleri ipten alır.";
 "Put back" = "Geri as";
 "Screenshots" = "Ekran görüntüleri";
-"Handle screenshots" = "Ekran görüntülerini yönet";
+"Save screenshots to Clothesline" = "Ekran görüntülerini Clothesline’a kaydet";
 "Screenshots hang instantly and skip the Desktop" = "Ekran görüntüleri anında asılır ve Masaüstünü atlar";
 "Copy each screenshot" = "Her ekran görüntüsünü kopyala";
 "Each new screenshot goes to the clipboard as it hangs" = "Her yeni ekran görüntüsü asılırken panoya kopyalanır";
 "Open screenshots folder" = "Ekran görüntüleri klasörünü aç";
+"Copy screenshots folder path" = "Ekran görüntüleri klasörünün yolunu kopyala";
 "Sounds" = "Sesler";
 "Open at login" = "Başlangıçta aç";
 "Quit Clothesline" = "Clothesline'yu kapat";
@@ -23,13 +33,12 @@
 "Keep on line" = "İpte tut";
 "As many as fit" = "Sığdığı kadar";
 "%d photos" = "%d fotoğraf";
-"Also watch folders" = "Klasörleri de izle";
+"Watch folders" = "Klasörleri izle";
 "Add Folder…" = "Klasör ekle…";
 "Watch" = "İzle";
 "Show “%@” in Finder" = "“%@” klasörünü Finder'da göster";
 "New images saved to this folder will hang on the line." = "Bu klasöre kaydedilen yeni görseller ipe asılır.";
-"Shortcut" = "Kısayol";
-"Change Shortcut…" = "Kısayolu değiştir…";
+"Keyboard shortcuts" = "Klavye kısayolları";
 "Change Shortcut" = "Kısayolu değiştir";
 "None" = "Yok";
 "Space" = "Boşluk";
@@ -39,20 +48,26 @@
 "Small" = "Küçük";
 "Medium" = "Orta";
 "Large" = "Büyük";
-"Bring the line down" = "İpi indir";
-"When the pointer rests in the menu bar" = "İşaretçi menü çubuğunda durduğunda";
-"When you take a screenshot" = "Ekran görüntüsü aldığınızda";
-"When you copy something" = "Bir şey kopyaladığınızda";
-"Features" = "Özellikler";
+"On hover at the top center" = "İşaretçi ekranın üst ortasında durduğunda";
+"After new captures or imports" = "Yeni yakalama veya içe aktarma sonrası";
+"After hanging copied items" = "Kopyalanan öğeler asıldığında";
 "Hang AirDropped Images" = "AirDrop ile gelen görselleri as";
 "Hang images that AirDrop saves to Downloads" = "AirDrop’un İndirilenler klasörüne kaydettiği görselleri asar";
 "Settings" = "Ayarlar";
 "Check for Updates…" = "Güncellemeleri Denetle…";
 "Automatically check for updates" = "Güncellemeleri otomatik denetle";
 "Over full screen apps" = "Tam ekran uygulamaların üzerinde";
-"Hang what you copy" = "Kopyaladıklarını as";
+"Clipboard" = "Pano";
+"Hang copied images" = "Kopyalanan görselleri as";
+"Hang copied text" = "Kopyalanan metni as";
+"Hang copied links" = "Kopyalanan bağlantıları as";
+"Appearance and sound" = "Görünüm ve ses";
+"Other image sources" = "Diğer görsel kaynakları";
+"App" = "Uygulama";
+"Stop watching “%@”" = "“%@” klasörünü izlemeyi bırak";
+"%@ (%@)…" = "%@ (%@)…";
 "Hang what you copy too?" = "Kopyaladıklarını da as?";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Kopyaladığınız görseller, metinler ve bağlantılar da ipe asılabilir: metin bir not olarak, bağlantı sitesiyle birlikte. Hepsi bu Mac’te kalır ve parola alanlarından hiçbir şey saklanmaz. Menü çubuğundaki Kopyaladıklarını as bölümünden istediğiniz zaman değiştirebilirsiniz.";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "Kopyaladığınız görseller, metinler ve bağlantılar da ipe asılabilir: metin bir not olarak, bağlantı sitesiyle birlikte. Hepsi bu Mac’te kalır ve parola alanlarından hiçbir şey saklanmaz. Menü çubuğundaki Pano bölümünden istediğiniz zaman değiştirebilirsiniz.";
 "Images" = "Görseller";
 "Text" = "Metin";
 "Links" = "Bağlantılar";
@@ -74,7 +89,7 @@
 "Save to Desktop" = "Masaüstüne kaydet";
 "Discard" = "Sil";
 "Take down" = "İndir";
-"Move to Trash" = "Çöp Kutusu'na taşı";
+"Move to Deleted Screenshots" = "Silinen Ekran Görüntüleri’ne taşı";
 "Take down everything to the left" = "Soldakilerin hepsini indir";
 "Take down everything to the right" = "Sağdakilerin hepsini indir";
 
@@ -107,7 +122,7 @@
 "Links you copy hang on the line too" = "Kopyaladığınız bağlantılar da ipe asılır";
 
 /* Searching the line */
-"Search the line" = "İpte ara";
+"Search screenshots" = "Ekran görüntülerini ara";
 "%d of %d" = "%d / %d";
 
 /* Zoom on hover */

@@ -10,13 +10,23 @@
 "Hide line" = "Спрятать верёвку";
 "Show line" = "Показать верёвку";
 "Take everything down" = "Освободить верёвку";
+"Deleted Screenshots" = "Удалённые снимки экрана";
+"Kept for 30 days" = "Хранятся 30 дней";
+"Open folder" = "Открыть папку";
+"Copy deleted screenshots folder path" = "Копировать путь к удалённым снимкам экрана";
+"Restore files…" = "Восстановить файлы…";
+"Restore" = "Восстановить";
+"Choose deleted files to restore to their original folders." = "Выберите удалённые файлы, которые нужно вернуть в исходные папки.";
+"Could not restore some files" = "Не удалось восстановить некоторые файлы";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "Перемещает незакреплённые файлы Clothesline в Удалённые снимки экрана и снимает остальные незакреплённые элементы с верёвки.";
 "Put back" = "Вернуть обратно";
 "Screenshots" = "Скриншоты";
-"Handle screenshots" = "Вывешивать скриншоты";
+"Save screenshots to Clothesline" = "Сохранять снимки экрана в Clothesline";
 "Screenshots hang instantly and skip the Desktop" = "Скриншоты мгновенно подвешиваются на прищепку минуя Рабочий стол";
 "Copy each screenshot" = "Копировать каждый скриншот";
 "Each new screenshot goes to the clipboard as it hangs" = "Каждый новый скриншот на прищепке копируется в буфер обмена";
 "Open screenshots folder" = "Открыть папку скриншотов";
+"Copy screenshots folder path" = "Копировать путь к папке скриншотов";
 "Sounds" = "Звуки";
 "Open at login" = "Открывать при входе";
 "Quit Clothesline" = "Закрыть Clothesline";
@@ -25,13 +35,12 @@
 "Keep on line" = "Оставлять на верёвке";
 "As many as fit" = "Столько, сколько вместится";
 "%d photos" = "%d фотографий";
-"Also watch folders" = "Также следить в папках";
+"Watch folders" = "Следить за папками";
 "Add Folder…" = "Добавить папку…";
 "Watch" = "Следить";
 "Show “%@” in Finder" = "Показать “%@” в Finder";
 "New images saved to this folder will hang on the line." = "Новые изображения, сохранённые в эту папку, будут подвешены на верёвку.";
-"Shortcut" = "Комбинация клавиш";
-"Change Shortcut…" = "Изменить комбинацию…";
+"Keyboard shortcuts" = "Сочетания клавиш";
 "Change Shortcut" = "Замена комбинации клавиш";
 "None" = "Ничего";
 "Space" = "Пробел";
@@ -41,20 +50,26 @@
 "Small" = "Маленький";
 "Medium" = "Средний";
 "Large" = "Большой";
-"Bring the line down" = "Опускать верёвку вниз";
-"When the pointer rests in the menu bar" = "Когда курсор в строке меню";
-"When you take a screenshot" = "При создании снимка экрана";
-"When you copy something" = "При копировании";
-"Features" = "Функции";
+"On hover at the top center" = "При наведении на верхнюю часть экрана по центру";
+"After new captures or imports" = "После новых снимков или импорта";
+"After hanging copied items" = "После добавления скопированных объектов";
 "Hang AirDropped Images" = "Развешивать изображения из AirDrop";
 "Hang images that AirDrop saves to Downloads" = "Развешивает изображения, которые AirDrop сохраняет в папку «Загрузки»";
 "Settings" = "Настройки";
 "Check for Updates…" = "Проверить наличие обновлений…";
 "Automatically check for updates" = "Автоматически проверять обновления";
 "Over full screen apps" = "Поверх полноэкранных приложений";
-"Hang what you copy" = "Что копируемое подвесить";
+"Clipboard" = "Буфер обмена";
+"Hang copied images" = "Вывешивать скопированные изображения";
+"Hang copied text" = "Вывешивать скопированный текст";
+"Hang copied links" = "Вывешивать скопированные ссылки";
+"Appearance and sound" = "Внешний вид и звук";
+"Other image sources" = "Другие источники изображений";
+"App" = "Приложение";
+"Stop watching “%@”" = "Прекратить следить за папкой «%@»";
+"%@ (%@)…" = "%@ (%@)…";
 "Hang what you copy too?" = "Что копируемое подвешивать ещё?";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Изображения, текст и ссылки, которые вы копируете, также можете подвесить на верёвку: текст — в виде заметки, ссылка — как заметка с этой ссылкой. Всё копируемое остаётся на этом Mac, и ничто не копируется из поля ввода пароля. Вы в любое время можете изменить эти настройки в разделе «Что копируемое подвесить» в строке меню.";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "Изображения, текст и ссылки, которые вы копируете, также можете подвесить на верёвку: текст — в виде заметки, ссылка — как заметка с этой ссылкой. Всё копируемое остаётся на этом Mac, и ничто не копируется из поля ввода пароля. Вы в любое время можете изменить эти настройки в разделе «Буфер обмена» в строке меню.";
 "Images" = "Изображения";
 "Text" = "Текст";
 "Links" = "Ссылки";
@@ -76,7 +91,7 @@
 "Save to Desktop" = "Сохранить на Рабочий стол";
 "Discard" = "Удалить";
 "Take down" = "Отцепить";
-"Move to Trash" = "Переместить в Корзину";
+"Move to Deleted Screenshots" = "Переместить в Удалённые снимки экрана";
 "Take down everything to the left" = "Отцепить всё слева";
 "Take down everything to the right" = "Отцепить всё справа";
 
@@ -109,7 +124,7 @@
 "Links you copy hang on the line too" = "Копируемые ссылки также подвешиваются на верёвку";
 
 /* Searching the line */
-"Search the line" = "Поиск на верёвке";
+"Search screenshots" = "Поиск снимков экрана";
 "%d of %d" = "%d из %d";
 
 /* Zoom on hover */

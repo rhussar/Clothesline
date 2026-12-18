@@ -171,7 +171,7 @@ final class Markup: NSObject, NSSharingServiceDelegate {
         provider.loadDataRepresentation(forTypeIdentifier: imageType) { data, _ in
             // Encoding a large image takes a moment, so it happens here, off
             // the main thread.
-            let data = data.map { Markup.encoded($0, like: target) }
+            let data = data.flatMap { Markup.encoded($0, like: target) }
             DispatchQueue.main.async { self.write(data: data, to: target) }
         }
     }
@@ -180,7 +180,7 @@ final class Markup: NSObject, NSSharingServiceDelegate {
         if source.standardizedFileURL == target.standardizedFileURL {
             onSaved(target)
         } else {
-            write(data: (try? Data(contentsOf: source)).map { Markup.encoded($0, like: target) }, to: target)
+            write(data: (try? Data(contentsOf: source)).flatMap { Markup.encoded($0, like: target) }, to: target)
         }
     }
 
@@ -195,20 +195,23 @@ final class Markup: NSObject, NSSharingServiceDelegate {
         }
     }
 
-    /// Markup hands back a PNG saved with little compression, more than
-    /// twice the size of the screenshot it came from, and a PNG even when
-    /// the screenshot was a JPEG or HEIC. Encoding it again with ImageIO, in
-    /// the file's own format, keeps the file close to its original size.
-    /// Lossless for PNG. Should that fail, Markup's own data is kept.
-    nonisolated private static func encoded(_ data: Data, like target: URL) -> Data {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = encode(like: target, { CGImageDestinationAddImageFromSource($0, source, 0, nil) })
-        else { return data }
-        return image
+    /// Markup may return an image in a different format from the original.
+    /// Keep matching-format bytes intact, and use maximum quality when the
+    /// edit has to be encoded into the file's original format.
+    nonisolated private static func encoded(_ data: Data, like target: URL) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let type = UTType(filenameExtension: target.pathExtension) ?? .png
+        if CGImageSourceGetType(source) as String? == type.identifier { return data }
+        return encode(like: target) {
+            CGImageDestinationAddImageFromSource($0, source, 0,
+                                                [kCGImageDestinationLossyCompressionQuality: 1.0] as CFDictionary)
+        }
     }
 
     nonisolated private static func encoded(_ image: CGImage, like target: URL) -> Data? {
-        encode(like: target) { CGImageDestinationAddImage($0, image, nil) }
+        encode(like: target) {
+            CGImageDestinationAddImage($0, image, [kCGImageDestinationLossyCompressionQuality: 1.0] as CFDictionary)
+        }
     }
 
     nonisolated private static func encode(like target: URL, _ add: (CGImageDestination) -> Void) -> Data? {

@@ -2,6 +2,7 @@ import AppKit
 import AVFoundation
 import Combine
 import os
+import UniformTypeIdentifiers
 
 let log = Logger(subsystem: "com.ronanhussar.clothesline", category: "line")
 
@@ -197,10 +198,14 @@ final class Line: ObservableObject {
         items.removeAll { $0.falling }
     }
 
+    var canClear: Bool { oldestLoose != nil }
+
     /// "Take everything down": every photo past the knot goes the way of its
-    /// corner cross. What you hung by hand stays.
+    /// corner cross. Finish as one undoable batch before another menu action.
     func clear() {
-        takeDown(items.filter { !$0.falling && !$0.kept && !$0.held })
+        let loose = items.filter { !$0.falling && !$0.kept && !$0.held }
+        guard !loose.isEmpty else { return }
+        discard(loose.map(\.id))
     }
 
     /// The photos hung before (left) or after (right) this one.
@@ -339,7 +344,7 @@ final class Line: ObservableObject {
             }
             // Each photo has its own image and file representation. Apps
             // that accept several files can paste the whole selection.
-            if !isRecording(url), let png = pngData(url) { entry.setData(png, forType: .png) }
+            if !isRecording(url) { addImageData(from: url, to: entry) }
             entry.setString(url.absoluteString, forType: .fileURL)
             return entry
         }
@@ -452,14 +457,13 @@ final class Line: ObservableObject {
         guard let item = items.first(where: { $0.id == id }) else { return false }
         let index = liveIndex(of: id)
         do {
-            var trashed: NSURL?
-            try FileManager.default.trashItem(at: item.url, resultingItemURL: &trashed)
-            if let trashed { clipboardFollows(item.url, to: trashed as URL) }
+            let trashed = try DeletedScreenshots.move(item.url)
+            clipboardFollows(item.url, to: trashed.url)
             log.notice("Trashed \(item.url.lastPathComponent, privacy: .public)")
             if soundOn && !quietly { Line.trashSound?.play() }
             drop(id, quietly: true)
             if let step, let index {
-                remember(TakenDown(url: item.url, index: index, trashed: trashed as URL?, kept: item.kept, byHand: item.byHand), in: step)
+                remember(TakenDown(url: item.url, index: index, trashed: trashed, kept: item.kept, byHand: item.byHand), in: step)
             }
             return true
         } catch {
@@ -548,27 +552,12 @@ final class Line: ObservableObject {
     /// An exported screenshot keeps its macOS tag. Desktop watchers must
     /// not mistake that saved file for a new capture, even after its undo expires.
     /// Identify the file too, so a later namesake is still picked up.
-    private struct DesktopSave: Equatable {
-        let volume: UInt64
-        let file: UInt64
-        let created: Date?
-
-        init?(_ url: URL) {
-            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
-                  let volume = attributes[.systemNumber] as? NSNumber,
-                  let file = attributes[.systemFileNumber] as? NSNumber else { return nil }
-            self.volume = volume.uint64Value
-            self.file = file.uint64Value
-            created = attributes[.creationDate] as? Date
-        }
-    }
-
-    private var desktopSaves: [URL: DesktopSave] = [:]
+    private var desktopSaves: [URL: FileIdentity] = [:]
 
     func isDesktopSave(_ url: URL) -> Bool {
         let url = url.standardizedFileURL
         guard let saved = desktopSaves[url] else { return false }
-        guard DesktopSave(url) == saved else {
+        guard FileIdentity(url) == saved else {
             desktopSaves[url] = nil
             return false
         }
@@ -582,7 +571,7 @@ final class Line: ObservableObject {
               let item = items.first(where: { $0.id == id && !$0.falling }),
               let index = liveIndex(of: id) else { return }
         let copying = !isInInbox(id)
-        let target = uniqueURL(in: desktop, for: item.url.lastPathComponent)
+        let target = availableFileURL(in: desktop, for: item.url.lastPathComponent)
         do {
             if copying {
                 try FileManager.default.copyItem(at: item.url, to: target)
@@ -590,7 +579,7 @@ final class Line: ObservableObject {
                 try FileManager.default.moveItem(at: item.url, to: target)
                 clipboardFollows(item.url, to: target)
             }
-            let identity = DesktopSave(target)
+            let identity = FileIdentity(target)
             desktopSaves[target.standardizedFileURL] = identity
             drop(id, quietly: true)
             remember(TakenDown(url: item.url, index: index, trashed: nil,
@@ -601,18 +590,6 @@ final class Line: ObservableObject {
             log.error("Could not save to Desktop: \(error.localizedDescription, privacy: .public)")
             NSSound.beep()
         }
-    }
-
-    private func uniqueURL(in folder: URL, for name: String) -> URL {
-        let base = (name as NSString).deletingPathExtension
-        let ext = (name as NSString).pathExtension
-        var candidate = folder.appendingPathComponent(name)
-        var n = 2
-        while FileManager.default.fileExists(atPath: candidate.path) {
-            candidate = folder.appendingPathComponent("\(base) \(n)").appendingPathExtension(ext)
-            n += 1
-        }
-        return candidate
     }
 
     /// Long press: open the photo in the system Markup editor. Markup does
@@ -680,12 +657,12 @@ final class Line: ObservableObject {
     private struct TakenDown {
         var url: URL
         let index: Int
-        let trashed: URL?
+        let trashed: DeletedScreenshots.Deletion?
         var kept = false
         var byHand = false
         var moved: URL?
         var copied: URL?
-        var copyIdentity: DesktopSave?
+        var copyIdentity: FileIdentity?
         var pinChange = false
     }
 
@@ -762,6 +739,34 @@ final class Line: ObservableObject {
         play("Tink", volume: 0.35)
     }
 
+    /// Restore selected files from Deleted Screenshots even after a restart.
+    /// Recovered photos are pinned so a full line cannot delete them again.
+    func restoreDeleted(_ sources: [URL]) -> (restored: [URL], failed: [URL]) {
+        var restored: [URL] = []
+        var failed: [URL] = []
+        for source in sources {
+            do {
+                let url = try DeletedScreenshots.restore(source, allowUnrecorded: true)
+                clipboardFollows(source, to: url)
+                restored.append(url)
+                guard !items.contains(where: { $0.url.standardizedFileURL == url.standardizedFileURL && !$0.falling }),
+                      let thumb = makeThumbnail(url) else { continue }
+                sweepFallen()
+                var item = Pegged(url: url, thumb: thumb)
+                item.kept = true
+                items.insert(item, at: keptCount)
+            } catch {
+                failed.append(source)
+                log.error("Could not restore a deleted file: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        if !restored.isEmpty {
+            scroll = 0
+            save()
+        }
+        return (restored, failed)
+    }
+
     private func insert(_ item: Pegged, atLiveIndex index: Int) {
         let live = items.filter { !$0.falling }
         if index < live.count, let i = items.firstIndex(where: { $0.id == live[index].id }) {
@@ -777,11 +782,10 @@ final class Line: ObservableObject {
         if let copied = photo.copied {
             // The original never moved. Undo removes only the copy we
             // created, not a different file later using that destination.
-            if let identity = photo.copyIdentity, DesktopSave(copied) == identity {
+            if let identity = photo.copyIdentity, FileIdentity(copied) == identity {
                 do {
-                    var trashed: NSURL?
-                    try FileManager.default.trashItem(at: copied, resultingItemURL: &trashed)
-                    if let trashed { clipboardFollows(copied, to: trashed as URL) }
+                    let trashed = try DeletedScreenshots.move(copied)
+                    clipboardFollows(copied, to: trashed.url)
                     desktopSaves[copied.standardizedFileURL] = nil
                 } catch {
                     log.error("Could not undo Desktop copy: \(error.localizedDescription, privacy: .public)")
@@ -790,12 +794,17 @@ final class Line: ObservableObject {
             }
             return FileManager.default.fileExists(atPath: photo.url.path) ? photo.url : nil
         }
-        guard let moved = photo.moved ?? photo.trashed else {
+        guard let moved = photo.moved ?? photo.trashed?.url else {
             return FileManager.default.fileExists(atPath: photo.url.path) ? photo.url : nil
         }
-        let url = uniqueURL(in: photo.url.deletingLastPathComponent(), for: photo.url.lastPathComponent)
         do {
-            try FileManager.default.moveItem(at: moved, to: url)
+            let url: URL
+            if let trashed = photo.trashed {
+                url = try DeletedScreenshots.restore(moved, expectedID: trashed.id)
+            } else {
+                url = availableFileURL(in: photo.url.deletingLastPathComponent(), for: photo.url.lastPathComponent)
+                try FileManager.default.moveItem(at: moved, to: url)
+            }
             desktopSaves[moved.standardizedFileURL] = nil
             clipboardFollows(moved, to: url)
             // A newer namesake may force a different filename. Earlier
@@ -952,11 +961,25 @@ final class Line: ObservableObject {
         Self.sounds.async { sound.play() }
     }
 
-    private func pngData(_ url: URL) -> Data? {
-        if url.pathExtension.lowercased() == "png" { return try? Data(contentsOf: url) }
-        guard let tiff = NSImage(contentsOf: url)?.tiffRepresentation,
-              let rep = NSBitmapImageRep(data: tiff) else { return nil }
-        return rep.representation(using: .png, properties: [:])
+    /// Offer the original bytes, including the source color profile and metadata,
+    /// plus a full-resolution PNG for destinations that only accept pixels.
+    private func addImageData(from url: URL, to entry: NSPasteboardItem) {
+        guard let data = try? Data(contentsOf: url),
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let identifier = CGImageSourceGetType(source) as String?,
+              let type = UTType(identifier), type.conforms(to: .image) else { return }
+        // Keep PNG first for existing paste destinations, and never re-encode
+        // a PNG screenshot or use the thumbnail that appears on the line.
+        if type == .png {
+            entry.setData(data, forType: .png)
+            return
+        }
+        let png = NSMutableData()
+        if let destination = CGImageDestinationCreateWithData(png, UTType.png.identifier as CFString, 1, nil) {
+            CGImageDestinationAddImageFromSource(destination, source, 0, nil)
+            if CGImageDestinationFinalize(destination) { entry.setData(png as Data, forType: .png) }
+        }
+        entry.setData(data, forType: .init(identifier))
     }
 }
 

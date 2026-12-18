@@ -18,11 +18,13 @@ Clothesline is a macOS menu-bar app that hangs your recent screenshots at the to
 
 ## Features
 
-- **Screenshots → Handle screenshots** sends new captures straight to Clothesline's inbox. **Also watch folders** picks up images saved by another screenshot app.
-- **Features → Hang AirDropped Images** moves new AirDropped images from Downloads to Clothesline’s inbox and hangs them on the line. Turn it on in the menu bar and allow Downloads access if macOS asks.
-- **Bring the line down → Over full screen apps** controls top-edge hover and capture previews in full screen. It's on by default. The shortcut and **Show line** work either way.
-- **Check for Updates…** looks for a newer version. Clothesline also checks automatically unless you turn it off in **Settings**.
-- **Open at login** keeps Clothesline available after you restart.
+- **Open screenshots folder** opens the capture folder in Finder. Hold **Option** to copy its path instead.
+- **Take everything down** clears loose items from the line. Press **Command–Z** to undo. **Deleted Screenshots** opens the recovery folder or restores selected files. Hold **Option** in the main menu to copy its path. Clothesline removes deleted files after 30 days.
+- **Screenshots → Save screenshots to Clothesline** sends new captures straight to Clothesline's inbox. **Copy each screenshot** adds new captures to the clipboard.
+- **Clipboard** lets you hang copied images, text, and links.
+- **Settings → Other image sources** groups AirDrop and watched folders. Enable AirDrop and allow Downloads access if macOS asks, or select a folder used by another screenshot app.
+- **Settings → Show line** controls when the line appears automatically, including over full-screen apps. The shortcut and **Show line** work either way.
+- **Check for Updates…** looks for a newer version. Automatic updates and opening at login are under **Settings → App**.
 
 ## Copy a prompt for your coding agent
 

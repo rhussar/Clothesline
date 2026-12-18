@@ -8,13 +8,23 @@
 "Hide line" = "隐藏晾衣绳";
 "Show line" = "显示晾衣绳";
 "Take everything down" = "全部取下";
+"Deleted Screenshots" = "已删除的截图";
+"Kept for 30 days" = "保留 30 天";
+"Open folder" = "打开文件夹";
+"Copy deleted screenshots folder path" = "复制已删除截图的文件夹路径";
+"Restore files…" = "恢复文件…";
+"Restore" = "恢复";
+"Choose deleted files to restore to their original folders." = "选择要恢复到原始文件夹的已删除文件。";
+"Could not restore some files" = "无法恢复部分文件";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "将未固定的 Clothesline 文件移到已删除的截图，并从晾衣绳上取下其他未固定的项目。";
 "Put back" = "挂回去";
 "Screenshots" = "截图";
-"Handle screenshots" = "接管截图";
+"Save screenshots to Clothesline" = "将截图保存到 Clothesline";
 "Screenshots hang instantly and skip the Desktop" = "截图即刻挂上，不再经过桌面";
 "Copy each screenshot" = "自动复制每张截图";
 "Each new screenshot goes to the clipboard as it hangs" = "新截图挂上时即复制到剪贴板";
 "Open screenshots folder" = "打开截图文件夹";
+"Copy screenshots folder path" = "复制截图文件夹路径";
 "Sounds" = "声音";
 "Open at login" = "登录时打开";
 "Quit Clothesline" = "退出 Clothesline";
@@ -23,13 +33,12 @@
 "Keep on line" = "绳上保留";
 "As many as fit" = "放得下的数量";
 "%d photos" = "%d 张";
-"Also watch folders" = "同时监视文件夹";
+"Watch folders" = "监视文件夹";
 "Add Folder…" = "添加文件夹…";
 "Watch" = "监视";
 "Show “%@” in Finder" = "在访达中显示“%@”";
 "New images saved to this folder will hang on the line." = "保存到此文件夹的新图片会挂到晾衣绳上。";
-"Shortcut" = "快捷键";
-"Change Shortcut…" = "更改快捷键…";
+"Keyboard shortcuts" = "键盘快捷键";
 "Change Shortcut" = "更改快捷键";
 "None" = "无";
 "Space" = "空格";
@@ -39,20 +48,26 @@
 "Small" = "小";
 "Medium" = "中";
 "Large" = "大";
-"Bring the line down" = "放下晾衣绳";
-"When the pointer rests in the menu bar" = "指针停在菜单栏时";
-"When you take a screenshot" = "截屏时";
-"When you copy something" = "复制内容时";
-"Features" = "功能";
+"On hover at the top center" = "鼠标悬停在屏幕顶部中央时";
+"After new captures or imports" = "截屏或导入内容后";
+"After hanging copied items" = "挂上复制的内容后";
 "Hang AirDropped Images" = "挂起隔空投送收到的图片";
 "Hang images that AirDrop saves to Downloads" = "挂起隔空投送保存到“下载”文件夹的图片";
 "Settings" = "设置";
 "Check for Updates…" = "检查更新…";
 "Automatically check for updates" = "自动检查更新";
 "Over full screen apps" = "在全屏 App 上";
-"Hang what you copy" = "挂上复制的内容";
+"Clipboard" = "剪贴板";
+"Hang copied images" = "挂上复制的图片";
+"Hang copied text" = "挂上复制的文字";
+"Hang copied links" = "挂上复制的链接";
+"Appearance and sound" = "外观与声音";
+"Other image sources" = "其他图片来源";
+"App" = "App";
+"Stop watching “%@”" = "停止监视“%@”";
+"%@ (%@)…" = "%@（%@）…";
 "Hang what you copy too?" = "也挂上你复制的内容？";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "你复制的图片、文字和链接也可以挂到绳上：文字成为一张便签，链接显示所属网站。它们只留在这台 Mac 上，密码栏里的内容绝不会被保存。随时可在菜单栏的“挂上复制的内容”中更改。";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "你复制的图片、文字和链接也可以挂到绳上：文字成为一张便签，链接显示所属网站。它们只留在这台 Mac 上，密码栏里的内容绝不会被保存。随时可在菜单栏的“剪贴板”中更改。";
 "Images" = "图片";
 "Text" = "文字";
 "Links" = "链接";
@@ -74,7 +89,7 @@
 "Save to Desktop" = "存储到桌面";
 "Discard" = "丢弃";
 "Take down" = "取下";
-"Move to Trash" = "移到废纸篓";
+"Move to Deleted Screenshots" = "移到已删除的截图";
 "Take down everything to the left" = "取下左侧全部";
 "Take down everything to the right" = "取下右侧全部";
 
@@ -107,7 +122,7 @@
 "Links you copy hang on the line too" = "复制的链接也会挂上绳";
 
 /* Searching the line */
-"Search the line" = "在晾衣绳上搜索";
+"Search screenshots" = "搜索截图";
 "%d of %d" = "%d / %d";
 
 /* Zoom on hover */

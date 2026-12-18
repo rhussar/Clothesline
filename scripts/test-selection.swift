@@ -100,6 +100,9 @@ struct CheckFailed: Error { let message: String }
 
     func run() throws {
         Inbox.folder = root.appendingPathComponent("inbox", isDirectory: true)
+        try checkMenuPreferenceRows()
+        try checkClearAndRestore()
+        try checkDeletedScreenshots()
         try checkWindowReattachment()
         let a = try png("A.png"), b = try png("B.png", red: 0.7), c = try png("C.png", red: 0.9)
         let line = line()
@@ -122,7 +125,7 @@ struct CheckFailed: Error { let message: String }
         try check(titles.contains("2 selected"), "Selection menu states how many photos it affects")
         try check(["Copy", "Open", "Show in Finder", "Share…", "Pin", "Save to Desktop (inbox or Desktop only)", "Take down"].allSatisfy(titles.contains),
                   "Selection menu exposes the requested batch actions")
-        try check(["Quick Look", "Hold", "Markup", "Move to Trash", "Take down everything to the left"].allSatisfy { !titles.contains($0) },
+        try check(["Quick Look", "Hold", "Markup", "Move to Deleted Screenshots", "Take down everything to the left"].allSatisfy { !titles.contains($0) },
                   "Single-photo editors and unrelated removal actions are absent from the selection menu")
         try check(menu.items.first { $0.title == "Save to Desktop (inbox or Desktop only)" }?.isEnabled == false, "External originals cannot be moved by Save to Desktop")
         line.clearSelection()
@@ -580,6 +583,190 @@ struct CheckFailed: Error { let message: String }
                   "An AirDropped original stays in the inbox when its card falls off a full line")
     }
 
+    func checkClearAndRestore() throws {
+        let line = line()
+        let first = try png("Clear first.png", in: Inbox.folder)
+        let second = try png("Clear second.png", in: Inbox.folder, red: 0.7)
+        let external = try png("Clear external.png")
+        let pinned = try png("Clear pinned.png", in: Inbox.folder)
+        let held = try png("Clear held.png", in: Inbox.folder)
+        let urls = [first, second, external, pinned, held]
+        let originals = try urls.map { try Data(contentsOf: $0) }
+        let ids = urls.map { line.hang($0, quietly: true)! }
+        line.pin(ids[3], quietly: true)
+        line.setHeld(ids[4], true)
+        let order = line.items.map(\.url)
+        line.copy([ids[0], ids[1]])
+        try check(line.canClear, "Take everything down is enabled for loose items")
+
+        line.clear()
+        let fm = FileManager.default
+        try check(!fm.fileExists(atPath: first.path) && !fm.fileExists(atPath: second.path),
+                  "Take everything down moves loose Clothesline files to Trash immediately")
+        try check(copiedURLs.count == 2 && copiedURLs.allSatisfy { fm.fileExists(atPath: $0.path) && $0.deletingLastPathComponent().standardizedFileURL == DeletedScreenshots.folder.standardizedFileURL },
+                  "Deleted copies remain recoverable in Clothesline's folder at their updated clipboard locations")
+        try check(line.items.filter { !$0.falling }.map(\.url) == [pinned, held] && !line.canClear,
+                  "Pinned and held items stay on the line and no further clear is available")
+        try check(fm.fileExists(atPath: external.path) && fm.fileExists(atPath: pinned.path) && fm.fileExists(atPath: held.path),
+                  "Taking everything down leaves external, pinned and held files in place")
+        line.clear()
+        line.putBack()
+        try check(line.items.filter { !$0.falling }.map(\.url) == order && line.canClear,
+                  "An immediate Put back restores the whole clear operation in one undo step")
+        try check(try urls.map { try Data(contentsOf: $0) } == originals && copiedURLs == [first, second],
+                  "Put back restores the original bytes and clipboard locations")
+    }
+
+    func checkDeletedScreenshots() throws {
+        let fm = FileManager.default
+        let now = Date()
+        let old = now.addingTimeInterval(-DeletedScreenshots.retention - 60)
+        let recent = now.addingTimeInterval(-DeletedScreenshots.retention + 60)
+        let expired = try DeletedScreenshots.move(png("Expired.png", in: Inbox.folder), at: old)
+        let almost = try DeletedScreenshots.move(png("Almost expired.png", in: Inbox.folder), at: recent)
+        let oldCapture = try png("Old capture deleted today.png", in: Inbox.folder)
+        try fm.setAttributes([.creationDate: old, .modificationDate: old], ofItemAtPath: oldCapture.path)
+        let fresh = try DeletedScreenshots.move(oldCapture, at: now)
+        let untracked = try png("Manually placed.png", in: DeletedScreenshots.folder)
+        let replaced = try DeletedScreenshots.move(png("Replaced.png", in: Inbox.folder), at: old)
+        let parked = root.appendingPathComponent("Parked deleted.png")
+        try fm.moveItem(at: replaced.url, to: parked)
+        let replacement = try png(replaced.url.lastPathComponent, in: DeletedScreenshots.folder, red: 0.9)
+        let replacementBytes = try Data(contentsOf: replacement)
+        DeletedScreenshots.purgeExpired(at: now)
+        try check(!fm.fileExists(atPath: expired.url.path), "A file deleted more than 30 days ago expires from Clothesline")
+        try check(fm.fileExists(atPath: almost.url.path) && fm.fileExists(atPath: fresh.url.path),
+                  "Retention uses the deletion date, even for a capture older than 30 days")
+        try check(try fm.fileExists(atPath: untracked.path) && Data(contentsOf: replacement) == replacementBytes && fm.fileExists(atPath: parked.path),
+                  "Expiry preserves unrecorded files, moved files and replacements at previously deleted paths")
+        DeletedScreenshots.purgeExpired(at: now.addingTimeInterval(60))
+        try check(!fm.fileExists(atPath: almost.url.path), "A file expires exactly 30 days after its deletion")
+
+        let firstOriginal = try png("Duplicate.png", in: Inbox.folder, red: 0.2)
+        let otherFolder = root.appendingPathComponent("other source", isDirectory: true)
+        let secondOriginal = try png("Duplicate.png", in: otherFolder, red: 0.8)
+        let firstBytes = try Data(contentsOf: firstOriginal)
+        let secondBytes = try Data(contentsOf: secondOriginal)
+        let first = try DeletedScreenshots.move(firstOriginal)
+        let second = try DeletedScreenshots.move(secondOriginal)
+        try check(first.url != second.url && first.url.lastPathComponent == "Duplicate.png" && second.url.lastPathComponent == "Duplicate 2.png",
+                  "Same-name deletions preserve both original files")
+        let occupant = try png("Duplicate.png", in: Inbox.folder, red: 0.5)
+        let occupantBytes = try Data(contentsOf: occupant)
+        let restarted = line()
+        restarted.maxItems = 1
+        let result = restarted.restoreDeleted([first.url, second.url])
+        let renamed = Inbox.folder.appendingPathComponent("Duplicate 2.png")
+        try check(result.failed.isEmpty && result.restored == [renamed, secondOriginal],
+                  "Recovery after restart restores files to their original folders and resolves filename collisions")
+        try check(try Data(contentsOf: renamed) == firstBytes && Data(contentsOf: secondOriginal) == secondBytes && Data(contentsOf: occupant) == occupantBytes,
+                  "Recovery preserves all original bytes, including a newer namesake")
+        try check(restarted.items.filter { !$0.falling }.count == 2 && restarted.keptCount == 2,
+                  "Recovered files are shown and protected from immediate capacity eviction")
+        try check(!fm.fileExists(atPath: first.url.path) && !fm.fileExists(atPath: second.url.path), "Restored files leave Deleted Screenshots")
+
+        let repeated = try png("Repeated.png", in: Inbox.folder)
+        let previous = try DeletedScreenshots.move(repeated, at: old)
+        _ = try DeletedScreenshots.restore(previous.url, expectedID: previous.id)
+        let latest = try DeletedScreenshots.move(repeated, at: now)
+        do {
+            _ = try DeletedScreenshots.restore(previous.url, expectedID: previous.id)
+            throw CheckFailed(message: "An old undo was allowed to restore a new deletion")
+        } catch is CocoaError { }
+        DeletedScreenshots.purgeExpired(at: now)
+        try check(fm.fileExists(atPath: latest.url.path), "A new deletion gets its own retention period and cannot be restored by a stale undo")
+        _ = try DeletedScreenshots.restore(latest.url, expectedID: latest.id)
+    }
+
+    func checkMenuPreferenceRows() throws {
+        var enabled = false
+        var size = 1
+        let menu = NSMenu()
+        let toggle = StatusMenuItem("Copy", checked: { enabled }) { _ in enabled.toggle() }
+        let first = StatusMenuItem("Small", checked: { size == 1 }) { _ in size = 1 }
+        let second = StatusMenuItem("Large", checked: { size == 2 }) { _ in size = 2 }
+        let dialog = StatusMenuItem("Choose…", staysOpen: false) { _ in }
+        for item in [toggle, first, second, dialog] { menu.addItem(item) }
+        guard let toggleButton = toggle.view as? NSButton,
+              let choiceButton = second.view as? NSButton else {
+            throw CheckFailed(message: "Missing interactive menu buttons")
+        }
+        toggleButton.performClick(nil)
+        try check(enabled && toggle.state == .on && toggleButton.state == .on,
+                  "A menu preference button updates its setting and checkmark in place")
+        toggleButton.performClick(nil)
+        try check(!enabled && toggle.state == .off && toggleButton.state == .off,
+                  "A second click on the same menu button toggles it back")
+        choiceButton.performClick(nil)
+        try check(size == 2 && first.state == .off && second.state == .on && choiceButton.state == .on,
+                  "A menu choice refreshes both its own and the previous selection's checkmark")
+        try check(dialog.view == nil && dialog.action != nil, "Dialog commands keep their native menu behavior")
+        var undid = false
+        let undoItem = StatusMenuItem("Undo", key: "z", staysOpen: false) { _ in undid = true }
+        undoItem.isHidden = true
+        undoItem.allowsKeyEquivalentWhenHidden = true
+        menu.autoenablesItems = false
+        menu.addItem(undoItem)
+        let commandZ = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                                       timestamp: 0, windowNumber: 0, context: nil,
+                                       characters: "z", charactersIgnoringModifiers: "z", isARepeat: false, keyCode: 6)!
+        try check(menu.performKeyEquivalent(with: commandZ) && undid && undoItem.isHidden,
+                  "Command-Z activates an enabled, hidden undo menu item")
+    }
+
+    func checkClipboardImageQuality() async throws {
+        let line = line()
+        var imports: [URL] = []
+        let watcher = ClipboardWatcher(pasteboard: pasteboard) { imports.append($0) }
+        ClipboardWatcher.imagesEnabled = true
+        watcher.start()
+        defer {
+            watcher.stop()
+            ClipboardWatcher.imagesEnabled = false
+        }
+
+        let width = 1920, height = 1200
+        let colorSpace = CGColorSpace(name: CGColorSpace.displayP3)!
+        let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                bytesPerRow: 0, space: colorSpace,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.setFillColor(CGColor(red: 0.8, green: 0.3, blue: 0.2, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let image = context.makeImage()!
+        for type in [UTType.png, .tiff, .jpeg] {
+            let original = NSMutableData()
+            let destination = CGImageDestinationCreateWithData(original, type.identifier as CFString, 1, nil)!
+            CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 1.0] as CFDictionary)
+            try check(CGImageDestinationFinalize(destination), "Created a full-resolution \(type.identifier) fixture")
+            let data = original as Data
+            let pasteboardType = NSPasteboard.PasteboardType(type.identifier)
+            let expected = imports.count + 1
+            pasteboard.clearContents()
+            pasteboard.setData(data, forType: pasteboardType)
+            let deadline = Date().addingTimeInterval(5)
+            while imports.count < expected && Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+            try check(imports.count == expected, "Clipboard watcher imports \(type.identifier)")
+            let url = imports.last!
+            try check(try Data(contentsOf: url) == data && url.pathExtension == type.preferredFilenameExtension,
+                      "Clipboard import preserves the original \(type.identifier) bytes and file format")
+
+            guard let id = line.hang(url, quietly: true) else { throw CheckFailed(message: "Could not hang clipboard image") }
+            line.copy(id)
+            let entry = pasteboard.pasteboardItems?.first
+            try check(entry?.data(forType: pasteboardType) == data && copiedURLs == [url],
+                      "Copy preserves the original \(type.identifier) data and file URL")
+            guard let png = entry?.data(forType: .png),
+                  let source = CGImageSourceCreateWithData(png as CFData, nil),
+                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else {
+                throw CheckFailed(message: "Missing PNG paste representation")
+            }
+            try check(properties[kCGImagePropertyPixelWidth] as? Int == width && properties[kCGImagePropertyPixelHeight] as? Int == height,
+                      "PNG paste representation keeps all \(width) × \(height) pixels")
+            try check(properties[kCGImagePropertyProfileName] as? String == "Display P3",
+                      "PNG paste representation retains the Display P3 color profile")
+        }
+    }
+
     /// A replacement Space window attaches the hosting view before restoring
     /// its width. A pinned knot may then sit beyond the temporary right edge.
     func checkWindowReattachment() throws {
@@ -631,6 +818,7 @@ struct CheckFailed: Error { let message: String }
             do {
                 try await checks.checkDesktopWatchers()
                 try await checks.checkAirDropWatcher()
+                try await checks.checkClipboardImageQuality()
                 print("\(checks.passed) selection checks passed")
                 checks.cleanUp()
                 exit(0)

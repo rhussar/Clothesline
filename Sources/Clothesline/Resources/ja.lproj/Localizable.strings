@@ -8,13 +8,23 @@
 "Hide line" = "ロープを非表示";
 "Show line" = "ロープを表示";
 "Take everything down" = "すべて外す";
+"Deleted Screenshots" = "削除したスクリーンショット";
+"Kept for 30 days" = "30日間保存";
+"Open folder" = "フォルダを開く";
+"Copy deleted screenshots folder path" = "削除したスクリーンショットのフォルダパスをコピー";
+"Restore files…" = "ファイルを復元…";
+"Restore" = "復元";
+"Choose deleted files to restore to their original folders." = "元のフォルダに復元する削除済みファイルを選択してください。";
+"Could not restore some files" = "一部のファイルを復元できませんでした";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "ピン留めされていないClotheslineのファイルを削除したスクリーンショットに移し、その他のピン留めされていない項目をロープから外します。";
 "Put back" = "掛け直す";
 "Screenshots" = "スクリーンショット";
-"Handle screenshots" = "スクリーンショットを任せる";
+"Save screenshots to Clothesline" = "スクリーンショットをClotheslineに保存";
 "Screenshots hang instantly and skip the Desktop" = "撮った瞬間に吊るされ、デスクトップを経由しません";
 "Copy each screenshot" = "スクリーンショットを毎回コピー";
 "Each new screenshot goes to the clipboard as it hangs" = "新しいスクリーンショットは吊るされると同時にクリップボードにコピーされます";
 "Open screenshots folder" = "スクリーンショットのフォルダを開く";
+"Copy screenshots folder path" = "スクリーンショットのフォルダパスをコピー";
 "Sounds" = "サウンド";
 "Open at login" = "ログイン時に開く";
 "Quit Clothesline" = "Clotheslineを終了";
@@ -23,13 +33,12 @@
 "Keep on line" = "ロープに残す数";
 "As many as fit" = "収まるだけ";
 "%d photos" = "%d枚";
-"Also watch folders" = "フォルダも監視";
+"Watch folders" = "フォルダを監視";
 "Add Folder…" = "フォルダを追加…";
 "Watch" = "監視";
 "Show “%@” in Finder" = "“%@”をFinderで表示";
 "New images saved to this folder will hang on the line." = "このフォルダに保存された新しい画像がロープに吊るされます。";
-"Shortcut" = "ショートカット";
-"Change Shortcut…" = "ショートカットを変更…";
+"Keyboard shortcuts" = "キーボードショートカット";
 "Change Shortcut" = "ショートカットを変更";
 "None" = "なし";
 "Space" = "スペース";
@@ -39,20 +48,26 @@
 "Small" = "小";
 "Medium" = "中";
 "Large" = "大";
-"Bring the line down" = "ロープを降ろす";
-"When the pointer rests in the menu bar" = "ポインタがメニューバーにとどまったとき";
-"When you take a screenshot" = "スクリーンショットを撮ったとき";
-"When you copy something" = "コピーしたとき";
-"Features" = "機能";
+"On hover at the top center" = "画面上部の中央にポインタを置いたとき";
+"After new captures or imports" = "新しいキャプチャや取り込みの後";
+"After hanging copied items" = "コピーした項目を吊るした後";
 "Hang AirDropped Images" = "AirDropで受信した画像を掛ける";
 "Hang images that AirDrop saves to Downloads" = "AirDropがダウンロードフォルダに保存した画像を掛けます";
 "Settings" = "設定";
 "Check for Updates…" = "アップデートを確認…";
 "Automatically check for updates" = "アップデートを自動で確認";
 "Over full screen apps" = "フルスクリーンのアプリの上にも";
-"Hang what you copy" = "コピーしたものを吊るす";
+"Clipboard" = "クリップボード";
+"Hang copied images" = "コピーした画像を吊るす";
+"Hang copied text" = "コピーしたテキストを吊るす";
+"Hang copied links" = "コピーしたリンクを吊るす";
+"Appearance and sound" = "外観とサウンド";
+"Other image sources" = "その他の画像ソース";
+"App" = "アプリ";
+"Stop watching “%@”" = "「%@」の監視を停止";
+"%@ (%@)…" = "%@（%@）…";
 "Hang what you copy too?" = "コピーしたものも吊るしますか？";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "コピーした画像、テキスト、リンクもロープに吊るせます。テキストはメモとして、リンクはサイト名付きで。どれもこのMacの中だけに保存され、パスワード欄の内容が残ることはありません。メニューバーの「コピーしたものを吊るす」でいつでも変更できます。";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "コピーした画像、テキスト、リンクもロープに吊るせます。テキストはメモとして、リンクはサイト名付きで。どれもこのMacの中だけに保存され、パスワード欄の内容が残ることはありません。メニューバーの「クリップボード」でいつでも変更できます。";
 "Images" = "画像";
 "Text" = "テキスト";
 "Links" = "リンク";
@@ -74,7 +89,7 @@
 "Save to Desktop" = "デスクトップに保存";
 "Discard" = "破棄";
 "Take down" = "外す";
-"Move to Trash" = "ゴミ箱に入れる";
+"Move to Deleted Screenshots" = "削除したスクリーンショットに移動";
 "Take down everything to the left" = "左側をすべて外す";
 "Take down everything to the right" = "右側をすべて外す";
 
@@ -107,7 +122,7 @@
 "Links you copy hang on the line too" = "コピーしたリンクもロープに吊るされます";
 
 /* Searching the line */
-"Search the line" = "ロープを検索";
+"Search screenshots" = "スクリーンショットを検索";
 "%d of %d" = "%d / %d";
 
 /* Zoom on hover */

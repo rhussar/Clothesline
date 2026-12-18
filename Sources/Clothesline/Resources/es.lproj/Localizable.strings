@@ -8,13 +8,23 @@
 "Hide line" = "Ocultar tendedero";
 "Show line" = "Mostrar tendedero";
 "Take everything down" = "Descolgar todo";
+"Deleted Screenshots" = "Capturas eliminadas";
+"Kept for 30 days" = "Se guardan 30 días";
+"Open folder" = "Abrir carpeta";
+"Copy deleted screenshots folder path" = "Copiar ruta de capturas eliminadas";
+"Restore files…" = "Restaurar archivos…";
+"Restore" = "Restaurar";
+"Choose deleted files to restore to their original folders." = "Selecciona los archivos eliminados que quieras restaurar a sus carpetas originales.";
+"Could not restore some files" = "No se pudieron restaurar algunos archivos";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "Mueve los archivos de Clothesline sin fijar a Capturas eliminadas y descuelga los demás elementos sin fijar.";
 "Put back" = "Volver a colgar";
 "Screenshots" = "Capturas";
-"Handle screenshots" = "Encargarse de las capturas";
+"Save screenshots to Clothesline" = "Guardar capturas en Clothesline";
 "Screenshots hang instantly and skip the Desktop" = "Las capturas se cuelgan al instante y no pasan por el Escritorio";
 "Copy each screenshot" = "Copiar cada captura";
 "Each new screenshot goes to the clipboard as it hangs" = "Cada captura nueva se copia al portapapeles al colgarse";
 "Open screenshots folder" = "Abrir carpeta de capturas";
+"Copy screenshots folder path" = "Copiar ruta de la carpeta de capturas";
 "Sounds" = "Sonidos";
 "Open at login" = "Abrir al iniciar sesión";
 "Quit Clothesline" = "Salir de Clothesline";
@@ -23,13 +33,12 @@
 "Keep on line" = "Guardar en la cuerda";
 "As many as fit" = "Las que quepan";
 "%d photos" = "%d fotos";
-"Also watch folders" = "Vigilar también carpetas";
+"Watch folders" = "Vigilar carpetas";
 "Add Folder…" = "Añadir carpeta…";
 "Watch" = "Vigilar";
 "Show “%@” in Finder" = "Mostrar «%@» en Finder";
 "New images saved to this folder will hang on the line." = "Las imágenes nuevas que se guarden en esta carpeta se colgarán en la cuerda.";
-"Shortcut" = "Atajo";
-"Change Shortcut…" = "Cambiar atajo…";
+"Keyboard shortcuts" = "Atajos de teclado";
 "Change Shortcut" = "Cambiar atajo";
 "None" = "Ninguno";
 "Space" = "Espacio";
@@ -39,20 +48,26 @@
 "Small" = "Pequeño";
 "Medium" = "Mediano";
 "Large" = "Grande";
-"Bring the line down" = "Bajar la cuerda";
-"When the pointer rests in the menu bar" = "Al dejar el puntero en la barra de menús";
-"When you take a screenshot" = "Al hacer una captura de pantalla";
-"When you copy something" = "Al copiar algo";
-"Features" = "Funciones";
+"On hover at the top center" = "Al posar el puntero en el centro superior";
+"After new captures or imports" = "Al capturar o importar contenido";
+"After hanging copied items" = "Al colgar contenido copiado";
 "Hang AirDropped Images" = "Colgar imágenes recibidas por AirDrop";
 "Hang images that AirDrop saves to Downloads" = "Cuelga las imágenes que AirDrop guarda en Descargas";
 "Settings" = "Ajustes";
 "Check for Updates…" = "Buscar actualizaciones…";
 "Automatically check for updates" = "Buscar actualizaciones automáticamente";
 "Over full screen apps" = "Sobre apps a pantalla completa";
-"Hang what you copy" = "Colgar lo que copias";
+"Clipboard" = "Portapapeles";
+"Hang copied images" = "Colgar imágenes copiadas";
+"Hang copied text" = "Colgar texto copiado";
+"Hang copied links" = "Colgar enlaces copiados";
+"Appearance and sound" = "Aspecto y sonido";
+"Other image sources" = "Otras fuentes de imágenes";
+"App" = "Aplicación";
+"Stop watching “%@”" = "Dejar de vigilar «%@»";
+"%@ (%@)…" = "%@ (%@)…";
 "Hang what you copy too?" = "¿Colgar también lo que copias?";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Las imágenes, el texto y los enlaces que copias también pueden colgarse: el texto como una nota, un enlace con su sitio. Se quedan en este Mac, y nunca se guarda nada de un campo de contraseña. Puedes cambiarlo cuando quieras en Colgar lo que copias, en la barra de menús.";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "Las imágenes, el texto y los enlaces que copias también pueden colgarse: el texto como una nota, un enlace con su sitio. Se quedan en este Mac, y nunca se guarda nada de un campo de contraseña. Puedes cambiarlo cuando quieras en Portapapeles, en la barra de menús.";
 "Images" = "Imágenes";
 "Text" = "Texto";
 "Links" = "Enlaces";
@@ -74,7 +89,7 @@
 "Save to Desktop" = "Guardar en el Escritorio";
 "Discard" = "Descartar";
 "Take down" = "Descolgar";
-"Move to Trash" = "Mover a la Papelera";
+"Move to Deleted Screenshots" = "Mover a Capturas eliminadas";
 "Take down everything to the left" = "Descolgar todo lo de la izquierda";
 "Take down everything to the right" = "Descolgar todo lo de la derecha";
 
@@ -107,7 +122,7 @@
 "Links you copy hang on the line too" = "Los enlaces que copias también se cuelgan";
 
 /* Searching the line */
-"Search the line" = "Buscar en la cuerda";
+"Search screenshots" = "Buscar capturas";
 "%d of %d" = "%d de %d";
 
 /* Zoom on hover */

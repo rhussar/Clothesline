@@ -10,13 +10,23 @@
 "Hide line" = "Hide line";
 "Show line" = "Show line";
 "Take everything down" = "Take everything down";
+"Deleted Screenshots" = "Deleted Screenshots";
+"Kept for 30 days" = "Kept for 30 days";
+"Open folder" = "Open folder";
+"Copy deleted screenshots folder path" = "Copy deleted screenshots folder path";
+"Restore files…" = "Restore files…";
+"Restore" = "Restore";
+"Choose deleted files to restore to their original folders." = "Choose deleted files to restore to their original folders.";
+"Could not restore some files" = "Could not restore some files";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line.";
 "Put back" = "Put back";
 "Screenshots" = "Screenshots";
-"Handle screenshots" = "Handle screenshots";
+"Save screenshots to Clothesline" = "Save screenshots to Clothesline";
 "Screenshots hang instantly and skip the Desktop" = "Screenshots hang instantly and skip the Desktop";
 "Copy each screenshot" = "Copy each screenshot";
 "Each new screenshot goes to the clipboard as it hangs" = "Each new screenshot goes to the clipboard as it hangs";
 "Open screenshots folder" = "Open screenshots folder";
+"Copy screenshots folder path" = "Copy screenshots folder path";
 "Sounds" = "Sounds";
 "Open at login" = "Open at login";
 "Quit Clothesline" = "Quit Clothesline";
@@ -25,13 +35,12 @@
 "Keep on line" = "Keep on line";
 "As many as fit" = "As many as fit";
 "%d photos" = "%d photos";
-"Also watch folders" = "Also watch folders";
+"Watch folders" = "Watch folders";
 "Add Folder…" = "Add Folder…";
 "Watch" = "Watch";
 "Show “%@” in Finder" = "Show “%@” in Finder";
 "New images saved to this folder will hang on the line." = "New images saved to this folder will hang on the line.";
-"Shortcut" = "Shortcut";
-"Change Shortcut…" = "Change Shortcut…";
+"Keyboard shortcuts" = "Keyboard shortcuts";
 "Change Shortcut" = "Change Shortcut";
 "None" = "None";
 "Space" = "Space";
@@ -41,20 +50,26 @@
 "Small" = "Small";
 "Medium" = "Medium";
 "Large" = "Large";
-"Bring the line down" = "Bring the line down";
-"When the pointer rests in the menu bar" = "When the pointer rests in the menu bar";
-"When you take a screenshot" = "When you take a screenshot";
-"When you copy something" = "When you copy something";
-"Features" = "Features";
+"On hover at the top center" = "On hover at the top center";
+"After new captures or imports" = "After new captures or imports";
+"After hanging copied items" = "After hanging copied items";
 "Hang AirDropped Images" = "Hang AirDropped Images";
 "Hang images that AirDrop saves to Downloads" = "Hang images that AirDrop saves to Downloads";
 "Settings" = "Settings";
 "Check for Updates…" = "Check for Updates…";
 "Automatically check for updates" = "Automatically check for updates";
 "Over full screen apps" = "Over full screen apps";
-"Hang what you copy" = "Hang what you copy";
+"Clipboard" = "Clipboard";
+"Hang copied images" = "Hang copied images";
+"Hang copied text" = "Hang copied text";
+"Hang copied links" = "Hang copied links";
+"Appearance and sound" = "Appearance and sound";
+"Other image sources" = "Other image sources";
+"App" = "App";
+"Stop watching “%@”" = "Stop watching “%@”";
+"%@ (%@)…" = "%@ (%@)…";
 "Hang what you copy too?" = "Hang what you copy too?";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar.";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar.";
 "Images" = "Images";
 "Text" = "Text";
 "Links" = "Links";
@@ -76,7 +91,7 @@
 "Save to Desktop" = "Save to Desktop";
 "Discard" = "Discard";
 "Take down" = "Take down";
-"Move to Trash" = "Move to Trash";
+"Move to Deleted Screenshots" = "Move to Deleted Screenshots";
 "Take down everything to the left" = "Take down everything to the left";
 "Take down everything to the right" = "Take down everything to the right";
 
@@ -109,7 +124,7 @@
 "Links you copy hang on the line too" = "Links you copy hang on the line too";
 
 /* Searching the line */
-"Search the line" = "Search the line";
+"Search screenshots" = "Search screenshots";
 "%d of %d" = "%d of %d";
 
 /* Zoom on hover */

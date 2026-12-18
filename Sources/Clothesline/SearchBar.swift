@@ -84,7 +84,7 @@ private struct SearchField: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.secondary)
-            TextField(L("Search the line"), text: $line.query)
+            TextField(L("Search screenshots"), text: $line.query)
                 .textFieldStyle(.plain)
                 .font(.system(size: 14))
                 .focused($focused)

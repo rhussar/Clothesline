@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// In inbox mode, a second watcher on the Desktop. If a macOS version
     /// ignores the screenshot settings (macOS 27 renamed one), captures keep
     /// landing on the Desktop, and they still hang on the line.
-    /// Folders chosen in "Also watch folders", like the one another
+    /// Folders chosen in "Watch folders", like the one another
     /// screenshot app saves to.
     private var folderWatchers: [ScreenshotWatcher] = []
     private var airDropWatcher: ScreenshotWatcher?
@@ -33,6 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let zoom = Zoom()
     private var cancellables = Set<AnyCancellable>()
     private var mouseTimer: Timer?
+    private var deletedCleanupTimer: Timer?
+    private var statusMenuTracking = false
 
     /// Whether the panel is ordered in. It can be in and still tucked away
     /// above the top edge, like an auto-hiding Dock.
@@ -84,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateCapacity()
 
         if Inbox.isEnabled { Inbox.apply() }
+        startDeletedCleanup()
         restoreSettingsOnTermination()
         startWatcher()
         refreshAirDropWatcher()
@@ -188,7 +191,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         if Inbox.isEnabled { Inbox.restore() }
+        deletedCleanupTimer?.invalidate()
         Share.shared.clearAll()
+    }
+
+    // MARK: Deleted screenshots
+
+    private func startDeletedCleanup() {
+        DeletedScreenshots.purgeExpired()
+        let timer = Timer(timeInterval: 3600, repeats: true) { _ in
+            DeletedScreenshots.purgeExpired()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        deletedCleanupTimer = timer
+    }
+
+    private func chooseDeletedFiles() {
+        do { try DeletedScreenshots.prepare() }
+        catch { NSSound.beep(); return }
+        let picker = NSOpenPanel()
+        picker.directoryURL = DeletedScreenshots.folder
+        picker.canChooseFiles = true
+        picker.canChooseDirectories = false
+        picker.allowsMultipleSelection = true
+        picker.resolvesAliases = false
+        picker.prompt = L("Restore")
+        picker.message = L("Choose deleted files to restore to their original folders.")
+        NSApp.activate(ignoringOtherApps: true)
+        guard picker.runModal() == .OK else { return }
+        let result = line.restoreDeleted(picker.urls)
+        if !result.restored.isEmpty { prepareLine(on: nil, peek: true) }
+        if !result.failed.isEmpty {
+            let alert = NSAlert()
+            alert.messageText = L("Could not restore some files")
+            alert.informativeText = result.failed.map(\.lastPathComponent).joined(separator: "\n")
+            alert.runModal()
+        }
     }
 
     // MARK: Inbox mode
@@ -269,7 +307,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// folder, few enough that screenshots still have room on the line.
     static let maxExtraFolders = 3
 
-    /// The folders from "Also watch folders" that still exist. New images in
+    /// The folders from "Watch folders" that still exist. New images in
     /// them hang like screenshots; taking one down leaves the file there.
     static var extraFolders: [URL] {
         get {
@@ -348,7 +386,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Self.copyingOffered = true
         let alert = NSAlert()
         alert.messageText = L("Hang what you copy too?")
-        alert.informativeText = L("Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar.")
+        alert.informativeText = L("Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar.")
         alert.addButton(withTitle: L("Turn on"))
         alert.addButton(withTitle: L("Not now"))
         if let icon = NSImage(named: "Clothesline") ?? NSApp.applicationIconImage { alert.icon = icon }
@@ -652,7 +690,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if searchBar?.isShown == true { endSearch(tuckAway: false) }
             zoom.hide()
             undoAnchor = nil
-            holdPutBackKey(false)
+            holdPutBackKey(statusMenuTracking)
             line.clearSelection()
             holdSelectionKeys(false)
             pinned = false
@@ -724,7 +762,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         mouseTimer?.invalidate()
         mouseTimer = nil
         panel.ignoresMouseEvents = true
-        holdPutBackKey(false)
+        holdPutBackKey(statusMenuTracking)
         holdPhotoKeys(over: nil)
         holdSelectionKeys(false)
     }
@@ -792,7 +830,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let inRevealBand = screenUnderPointer.map { NSMouseInRect(mouse, Self.revealBand(of: $0), false) } ?? false
 
         guard isRevealed else {
-            holdPutBackKey(false)
+            holdPutBackKey(statusMenuTracking || isAtUndoAnchor(mouse))
             holdPhotoKeys(over: nil)
             holdSelectionKeys(false)
             line.closeGaps()
@@ -834,7 +872,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let searching = searchBar?.isShown == true
         let atUndoAnchor = isAtUndoAnchor(mouse)
         if inside && pinned && !searching { pinned = false }
-        holdPutBackKey((inside || atUndoAnchor) && !searching && !GrabView.isShowingMenu && !Share.shared.isOpen)
+        holdPutBackKey((statusMenuTracking || inside || atUndoAnchor) && !searching && !GrabView.isShowingMenu && !Share.shared.isOpen)
         holdPhotoKeys(over: inside && !searching ? photo(under: mouse) : nil)
         holdSelectionKeys(inside && !searching && !GrabView.isShowingMenu && !Share.shared.isOpen)
         // Gaps left by discarded photos close once the pointer moves away.
@@ -1022,7 +1060,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func keepUndoAtPointer() {
-        guard isRevealed else { return }
+        guard isRevealed || statusMenuTracking else { return }
         undoAnchor = (NSEvent.mouseLocation, NSWorkspace.shared.frontmostApplication?.processIdentifier)
         holdPutBackKey(true)
     }
@@ -1044,7 +1082,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func releaseUndoAnchor() {
         guard undoAnchor != nil else { return }
         undoAnchor = nil
-        holdPutBackKey(false)
+        holdPutBackKey(statusMenuTracking)
         itemsChanged()
     }
 
@@ -1074,6 +1112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             reveal(peekFor: 2.5)
         }
         line.putBack()
+        if let menu = statusItem?.menu { StatusMenuItem.refreshItems(in: menu) }
     }
 
     // MARK: Shortcut
@@ -1178,46 +1217,73 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        // Submenus are already populated by the root. Refresh their live controls
+        // without replacing the rows the user is interacting with.
+        if menu.supermenu != nil {
+            StatusMenuItem.refreshItems(in: menu)
+            return
+        }
         menu.removeAllItems()
 
-        let toggleItem = ClosureMenuItem(isRevealed ? L("Hide line") : L("Show line")) { [weak self] in
-            self?.toggle()
-        }
+        let toggleItem = StatusMenuItem(isRevealed ? L("Hide line") : L("Show line"),
+                                        shortcut: Shortcut.current?.display,
+                                        update: { [weak self] item in
+            let title = self?.isRevealed == true ? L("Hide line") : L("Show line")
+            if item.title != title { item.title = title }
+        }) { [weak self] _ in self?.toggle() }
         if let shortcut = Shortcut.current, shortcut.key.count == 1 {
             toggleItem.keyEquivalent = shortcut.key
             toggleItem.keyEquivalentModifierMask = shortcut.modifiers
         }
         menu.addItem(toggleItem)
 
-        let searchItem = ClosureMenuItem(L("Search the line")) { [weak self] in self?.startSearch() }
+        let searchItem = StatusMenuItem(L("Search screenshots"), staysOpen: false, update: { [weak self] item in
+            item.isEnabled = (self?.line.liveCount ?? 0) > 0
+        }) { [weak self] _ in self?.startSearch() }
         if let shortcut = Shortcut.search, shortcut.key.count == 1 {
             searchItem.keyEquivalent = shortcut.key
             searchItem.keyEquivalentModifierMask = shortcut.modifiers
         }
-        searchItem.isEnabled = line.liveCount > 0
         menu.addItem(searchItem)
 
-        let putBackItem = ClosureMenuItem(L("Put back"), key: "z") { [weak self] in
-            self?.putBack()
-        }
-        putBackItem.isEnabled = line.canPutBack
+        let putBackItem = StatusMenuItem(L("Put back"), key: "z", staysOpen: false, update: { [weak self] item in
+            item.isEnabled = self?.line.canPutBack == true
+        }) { [weak self] _ in self?.putBack() }
+        putBackItem.isHidden = true
+        putBackItem.allowsKeyEquivalentWhenHidden = true
         menu.addItem(putBackItem)
 
-        let clearItem = ClosureMenuItem(L("Take everything down")) { [weak self] in
-            self?.line.clear()
-        }
-        clearItem.isEnabled = line.liveCount > 0
+        let clearItem = StatusMenuItem(L("Take everything down"), update: { [weak self] item in
+            item.isEnabled = self?.line.canClear == true
+        }) { [weak self] _ in self?.line.clear() }
+        clearItem.toolTip = L("Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line.")
         menu.addItem(clearItem)
-
         if !Held.heldIDs.isEmpty {
-            menu.addItem(ClosureMenuItem(L("Hang everything back")) { Held.hangEverythingBack() })
+            menu.addItem(StatusMenuItem(L("Hang everything back"), update: { item in
+                item.isEnabled = !Held.heldIDs.isEmpty
+            }) { _ in Held.hangEverythingBack() })
         }
 
         menu.addItem(.separator())
+        addFolderActions(to: menu, openTitle: L("Open screenshots folder"), copyTitle: L("Copy screenshots folder path")) { [weak self] in
+            self?.watcher?.folder
+        }
+        let deletedFolder: () -> URL? = {
+            do {
+                try DeletedScreenshots.prepare()
+                return DeletedScreenshots.folder
+            } catch { return nil }
+        }
+        let deleted = addSubmenu(L("Deleted Screenshots"), to: menu)
+        deleted.addItem(.sectionHeader(title: L("Kept for 30 days")))
+        deleted.addItem(ClosureMenuItem(L("Open folder")) {
+            guard let url = deletedFolder(), NSWorkspace.shared.open(url) else { NSSound.beep(); return }
+        })
+        deleted.addItem(ClosureMenuItem(L("Restore files…")) { [weak self] in self?.chooseDeletedFiles() })
+        addFolderPathAlternate(to: menu, title: L("Copy deleted screenshots folder path"), folder: deletedFolder)
+        menu.addItem(.separator())
         addScreenshotItems(to: addSubmenu(L("Screenshots"), to: menu))
-        addClipboardItems(to: addSubmenu(L("Hang what you copy"), to: menu))
-        addFeatureItems(to: addSubmenu(L("Features"), to: menu))
-        addRevealItems(to: addSubmenu(L("Bring the line down"), to: menu))
+        addClipboardItems(to: addSubmenu(L("Clipboard"), to: menu))
         addSettingsItems(to: addSubmenu(L("Settings"), to: menu))
 
         menu.addItem(.separator())
@@ -1232,174 +1298,205 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(ClosureMenuItem(L("Quit Clothesline"), key: "q") {
             NSApp.terminate(nil)
         })
+        StatusMenuItem.refreshItems(in: menu)
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        guard menu.supermenu == nil else { return }
+        statusMenuTracking = true
+        holdPutBackKey(true)
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        guard menu.supermenu == nil else { return }
+        statusMenuTracking = false
+        holdPutBackKey(isAtUndoAnchor(NSEvent.mouseLocation))
+    }
+
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
+        for row in menu.items { row.view?.needsDisplay = true }
     }
 
     private func addSubmenu(_ title: String, to menu: NSMenu) -> NSMenu {
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let submenu = NSMenu(title: title)
         submenu.autoenablesItems = false
+        submenu.delegate = self
         item.submenu = submenu
         menu.addItem(item)
         return submenu
     }
 
+    /// Holding Option reveals the path action in place of opening the folder.
+    private func addFolderActions(to menu: NSMenu, openTitle: String, copyTitle: String,
+                                  folder: @escaping () -> URL?) {
+        menu.addItem(ClosureMenuItem(openTitle) {
+            guard let url = folder(), NSWorkspace.shared.open(url) else { NSSound.beep(); return }
+        })
+        addFolderPathAlternate(to: menu, title: copyTitle, folder: folder)
+    }
+
+    private func addFolderPathAlternate(to menu: NSMenu, title: String, folder: @escaping () -> URL?) {
+        let copy = StatusMenuItem(title) { _ in
+            guard let url = folder() else { NSSound.beep(); return }
+            let entry = NSPasteboardItem()
+            entry.setString(url.path, forType: .string)
+            entry.setData(Data(), forType: selfCopyType)
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.writeObjects([entry])
+        }
+        copy.isAlternate = true
+        copy.keyEquivalentModifierMask = .option
+        menu.addItem(copy)
+    }
+
     private func addScreenshotItems(to menu: NSMenu) {
-        let inbox = ClosureMenuItem(L("Handle screenshots")) { [weak self] in
+        let inbox = StatusMenuItem(L("Save screenshots to Clothesline"), checked: { Inbox.isEnabled }) { [weak self] _ in
             self?.setInbox(!Inbox.isEnabled)
         }
-        inbox.state = Inbox.isEnabled ? .on : .off
         inbox.toolTip = L("Screenshots hang instantly and skip the Desktop")
         menu.addItem(inbox)
-        let copyItem = ClosureMenuItem(L("Copy each screenshot")) {
+        let copyItem = StatusMenuItem(L("Copy each screenshot"), checked: { Self.copiesScreenshots }) { _ in
             AppDelegate.copiesScreenshots.toggle()
         }
-        copyItem.state = Self.copiesScreenshots ? .on : .off
         copyItem.toolTip = L("Each new screenshot goes to the clipboard as it hangs")
         menu.addItem(copyItem)
+    }
 
-        menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem(L("Open screenshots folder")) { [weak self] in
-            guard let self else { return }
-            NSWorkspace.shared.open(self.watcher.folder)
-        })
-
-        let folderMenu = addSubmenu(L("Also watch folders"), to: menu)
+    private func addWatchedFolders(to menu: NSMenu) {
         let folders = Self.extraFolders
-        // Each folder is ticked: a click stops watching it, as with any
-        // ticked item. Holding Option turns it into Show in Finder.
+        let add = ClosureMenuItem(L("Add Folder…")) { [weak self] in self?.chooseExtraFolder() }
+        add.isEnabled = folders.count < Self.maxExtraFolders
+        menu.addItem(add)
         for folder in folders {
+            let separator = NSMenuItem.separator()
+            menu.addItem(separator)
             let name = FileManager.default.displayName(atPath: folder.path)
-            let item = ClosureMenuItem(name) { [weak self] in
-                AppDelegate.extraFolders.removeAll { $0.standardizedFileURL == folder.standardizedFileURL }
-                self?.startWatcher()
-            }
-            item.state = .on
-            folderMenu.addItem(item)
             let reveal = ClosureMenuItem(String(format: L("Show “%@” in Finder"), name)) {
                 NSWorkspace.shared.open(folder)
             }
-            reveal.isAlternate = true
-            reveal.keyEquivalentModifierMask = .option
-            folderMenu.addItem(reveal)
+            menu.addItem(reveal)
+            menu.addItem(StatusMenuItem(String(format: L("Stop watching “%@”"), name)) { [weak self] item in
+                AppDelegate.extraFolders.removeAll { $0.standardizedFileURL == folder.standardizedFileURL }
+                self?.startWatcher()
+                item.isHidden = true
+                reveal.isHidden = true
+                separator.isHidden = true
+                add.isEnabled = Self.extraFolders.count < Self.maxExtraFolders
+            })
         }
-        if !folders.isEmpty { folderMenu.addItem(.separator()) }
-        let add = ClosureMenuItem(L("Add Folder…")) { [weak self] in self?.chooseExtraFolder() }
-        add.isEnabled = folders.count < Self.maxExtraFolders
-        folderMenu.addItem(add)
     }
 
     private func addClipboardItems(to menu: NSMenu) {
         let kinds: [(String, String, ReferenceWritableKeyPath<ClipboardWatcher.Type, Bool>)] = [
-            (L("Images"), L("Images you copy hang on the line too"), \.imagesEnabled),
-            (L("Text"), L("Text you copy hangs on the line too"), \.textEnabled),
-            (L("Links"), L("Links you copy hang on the line too"), \.linksEnabled),
+            (L("Hang copied images"), L("Images you copy hang on the line too"), \.imagesEnabled),
+            (L("Hang copied text"), L("Text you copy hangs on the line too"), \.textEnabled),
+            (L("Hang copied links"), L("Links you copy hang on the line too"), \.linksEnabled),
         ]
         for (title, tip, key) in kinds {
-            let item = ClosureMenuItem(title) { [weak self] in
+            let item = StatusMenuItem(title, checked: { ClipboardWatcher.self[keyPath: key] }) { [weak self] _ in
                 ClipboardWatcher.self[keyPath: key].toggle()
                 self?.refreshClipboardWatcher()
             }
-            item.state = ClipboardWatcher.self[keyPath: key] ? .on : .off
             item.toolTip = tip
             menu.addItem(item)
         }
     }
 
-    private func addFeatureItems(to menu: NSMenu) {
-        let airDrop = ClosureMenuItem(L("Hang AirDropped Images")) { [weak self] in
+    private func addImageSourceItems(to menu: NSMenu) {
+        let airDrop = StatusMenuItem(L("Hang AirDropped Images"), checked: { Self.hangsAirDroppedImages }) { [weak self] _ in
             AppDelegate.hangsAirDroppedImages.toggle()
             self?.refreshAirDropWatcher()
         }
-        airDrop.state = Self.hangsAirDroppedImages ? .on : .off
         airDrop.toolTip = L("Hang images that AirDrop saves to Downloads")
         menu.addItem(airDrop)
+        addWatchedFolders(to: addSubmenu(L("Watch folders"), to: menu))
     }
 
     private func addRevealItems(to menu: NSMenu) {
-        let screenshots = ClosureMenuItem(L("When you take a screenshot")) {
+        let screenshots = StatusMenuItem(L("After new captures or imports"), checked: { Self.peeksAtScreenshots }) { _ in
             AppDelegate.peeksAtScreenshots.toggle()
         }
-        screenshots.state = Self.peeksAtScreenshots ? .on : .off
         menu.addItem(screenshots)
-        let clipboard = ClosureMenuItem(L("When you copy something")) {
+        let clipboard = StatusMenuItem(L("After hanging copied items"), checked: { Self.peeksAtClipboard }) { _ in
             AppDelegate.peeksAtClipboard.toggle()
         }
-        clipboard.state = Self.peeksAtClipboard ? .on : .off
         menu.addItem(clipboard)
-        let hover = ClosureMenuItem(L("When the pointer rests in the menu bar")) {
+        let hover = StatusMenuItem(L("On hover at the top center"), checked: { Self.opensFromMenuBar }) { _ in
             AppDelegate.opensFromMenuBar.toggle()
         }
-        hover.state = Self.opensFromMenuBar ? .on : .off
         menu.addItem(hover)
-        menu.addItem(.separator())
-        let fullScreen = ClosureMenuItem(L("Over full screen apps")) { [weak self] in
+        let fullScreen = StatusMenuItem(L("Over full screen apps"), checked: { FullScreen.showLineOver }) { [weak self] _ in
             FullScreen.showLineOver.toggle()
             self?.refresh()
         }
-        fullScreen.state = FullScreen.showLineOver ? .on : .off
         menu.addItem(fullScreen)
     }
 
     private func addSettingsItems(to menu: NSMenu) {
+        menu.addItem(.sectionHeader(title: L("Show line")))
+        addRevealItems(to: menu)
+        menu.addItem(.separator())
+        menu.addItem(.sectionHeader(title: L("Appearance and sound")))
+        addAppearanceItems(to: menu)
+        menu.addItem(.separator())
+        menu.addItem(.sectionHeader(title: L("Other image sources")))
+        addImageSourceItems(to: menu)
+        menu.addItem(.separator())
+        menu.addItem(.sectionHeader(title: L("App")))
+        addAppSettings(to: menu)
+    }
+
+    private func addAppearanceItems(to menu: NSMenu) {
         let sizes = addSubmenu(L("Size"), to: menu)
         for (size, title) in [(Layout.Size.small, L("Small")), (.medium, L("Medium")), (.large, L("Large"))] {
-            let item = ClosureMenuItem(title) { [weak self] in self?.setSize(size) }
-            item.state = Layout.size == size ? .on : .off
-            sizes.addItem(item)
+            sizes.addItem(StatusMenuItem(title, checked: { Layout.size == size }) { [weak self] _ in
+                self?.setSize(size)
+            })
         }
 
         let keeps = addSubmenu(L("Keep on line"), to: menu)
-        let fit = ClosureMenuItem(L("As many as fit")) { [weak self] in self?.setKeep(nil) }
-        fit.state = Line.keepOnLine == nil ? .on : .off
-        keeps.addItem(fit)
+        keeps.addItem(StatusMenuItem(L("As many as fit"), checked: { Line.keepOnLine == nil }) { [weak self] _ in
+            self?.setKeep(nil)
+        })
         for n in Line.keepChoices {
-            let item = ClosureMenuItem(String(format: L("%d photos"), n)) { [weak self] in self?.setKeep(n) }
-            item.state = Line.keepOnLine == n ? .on : .off
-            keeps.addItem(item)
+            keeps.addItem(StatusMenuItem(String(format: L("%d photos"), n), checked: { Line.keepOnLine == n }) { [weak self] _ in
+                self?.setKeep(n)
+            })
         }
 
-        let zoomItem = ClosureMenuItem(L("Zoom on hover")) { [weak self] in
+        let zoomItem = StatusMenuItem(L("Zoom on hover"), checked: { Zoom.isEnabled }) { [weak self] _ in
             Zoom.isEnabled.toggle()
             if !Zoom.isEnabled { self?.zoom.hide() }
         }
-        zoomItem.state = Zoom.isEnabled ? .on : .off
         menu.addItem(zoomItem)
 
-        menu.addItem(.separator())
-        let shortcuts = addSubmenu(L("Shortcut"), to: menu)
-        // One for showing the line, one for searching it, each with its
-        // own Change Shortcut….
+        let sound = StatusMenuItem(L("Sounds"), checked: { [weak self] in self?.line.soundOn == true }) { [weak self] _ in
+            self?.line.soundOn.toggle()
+        }
+        menu.addItem(sound)
+    }
+
+    private func addAppSettings(to menu: NSMenu) {
+        let shortcuts = addSubmenu(L("Keyboard shortcuts"), to: menu)
         let shortcutKinds: [(String, Shortcut?, () -> Void)] = [
             (L("Show line"), Shortcut.current, { [weak self] in self?.changeShortcut() }),
-            (L("Search the line"), Shortcut.search, { [weak self] in self?.changeSearchShortcut() }),
+            (L("Search screenshots"), Shortcut.search, { [weak self] in self?.changeSearchShortcut() }),
         ]
-        for (i, kind) in shortcutKinds.enumerated() {
-            if i > 0 { shortcuts.addItem(.separator()) }
-            shortcuts.addItem(.sectionHeader(title: kind.0))
-            let current = NSMenuItem(title: kind.1?.display ?? L("None"), action: nil, keyEquivalent: "")
-            current.isEnabled = false
-            shortcuts.addItem(current)
-            shortcuts.addItem(ClosureMenuItem(L("Change Shortcut…"), handler: kind.2))
+        for kind in shortcutKinds {
+            let title = String(format: L("%@ (%@)…"), kind.0, kind.1?.display ?? L("None"))
+            shortcuts.addItem(ClosureMenuItem(title, handler: kind.2))
         }
 
-        let sound = ClosureMenuItem(L("Sounds")) { [weak self] in
-            guard let self else { return }
-            self.line.soundOn.toggle()
-        }
-        sound.state = line.soundOn ? .on : .off
-        menu.addItem(sound)
-
-        let login = ClosureMenuItem(L("Open at login")) {
+        let login = StatusMenuItem(L("Open at login"), checked: { SMAppService.mainApp.status == .enabled }) { _ in
             AppDelegate.toggleLaunchAtLogin()
         }
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
 
-        menu.addItem(.separator())
-        let automaticUpdates = ClosureMenuItem(L("Automatically check for updates")) { [weak self] in
-            self?.updater.updater.automaticallyChecksForUpdates.toggle()
-        }
-        automaticUpdates.state = updater.updater.automaticallyChecksForUpdates ? .on : .off
+        let automaticUpdates = StatusMenuItem(L("Automatically check for updates"), checked: { [weak self] in
+            self?.updater.updater.automaticallyChecksForUpdates == true
+        }) { [weak self] _ in self?.updater.updater.automaticallyChecksForUpdates.toggle() }
         menu.addItem(automaticUpdates)
     }
 

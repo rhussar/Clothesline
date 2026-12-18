@@ -10,13 +10,23 @@
 "Hide line" = "रस्सी छिपाएँ";
 "Show line" = "रस्सी दिखाएँ";
 "Take everything down" = "सब उतार दें";
+"Deleted Screenshots" = "हटाए गए स्क्रीनशॉट";
+"Kept for 30 days" = "30 दिनों तक रखे जाते हैं";
+"Open folder" = "फ़ोल्डर खोलें";
+"Copy deleted screenshots folder path" = "हटाए गए स्क्रीनशॉट फ़ोल्डर का पथ कॉपी करें";
+"Restore files…" = "फ़ाइलें वापस लाएँ…";
+"Restore" = "वापस लाएँ";
+"Choose deleted files to restore to their original folders." = "हटाई गई फ़ाइलें चुनें जिन्हें उनके मूल फ़ोल्डरों में वापस लाना है।";
+"Could not restore some files" = "कुछ फ़ाइलें वापस नहीं लाई जा सकीं";
+"Move unpinned Clothesline files to Deleted Screenshots and take other unpinned items off the line." = "पिन न की गई Clothesline फ़ाइलों को हटाए गए स्क्रीनशॉट में भेजें और अन्य पिन न की गई चीज़ें रस्सी से उतारें।";
 "Put back" = "वापस टाँगें";
 "Screenshots" = "स्क्रीनशॉट";
-"Handle screenshots" = "स्क्रीनशॉट संभालें";
+"Save screenshots to Clothesline" = "स्क्रीनशॉट Clothesline में सहेजें";
 "Screenshots hang instantly and skip the Desktop" = "स्क्रीनशॉट तुरंत टँगते हैं और डेस्कटॉप पर नहीं जाते";
 "Copy each screenshot" = "हर स्क्रीनशॉट कॉपी करें";
 "Each new screenshot goes to the clipboard as it hangs" = "हर नया स्क्रीनशॉट टँगते ही क्लिपबोर्ड पर कॉपी हो जाता है";
 "Open screenshots folder" = "स्क्रीनशॉट फ़ोल्डर खोलें";
+"Copy screenshots folder path" = "स्क्रीनशॉट फ़ोल्डर का पथ कॉपी करें";
 "Sounds" = "आवाज़ें";
 "Open at login" = "लॉगिन पर खोलें";
 "Quit Clothesline" = "Clothesline बंद करें";
@@ -25,13 +35,12 @@
 "Keep on line" = "रस्सी पर रखें";
 "As many as fit" = "जितने आ सकें";
 "%d photos" = "%d फ़ोटो";
-"Also watch folders" = "फ़ोल्डर पर भी नज़र रखें";
+"Watch folders" = "फ़ोल्डर पर नज़र रखें";
 "Add Folder…" = "फ़ोल्डर जोड़ें…";
 "Watch" = "नज़र रखें";
 "Show “%@” in Finder" = "“%@” को Finder में दिखाएँ";
 "New images saved to this folder will hang on the line." = "इस फ़ोल्डर में सेव होने वाली नई तस्वीरें रस्सी पर टँग जाएँगी।";
-"Shortcut" = "शॉर्टकट";
-"Change Shortcut…" = "शॉर्टकट बदलें…";
+"Keyboard shortcuts" = "कीबोर्ड शॉर्टकट";
 "Change Shortcut" = "शॉर्टकट बदलें";
 "None" = "कोई नहीं";
 "Space" = "Space";
@@ -41,20 +50,26 @@
 "Small" = "छोटा";
 "Medium" = "मध्यम";
 "Large" = "बड़ा";
-"Bring the line down" = "रस्सी नीचे लाएँ";
-"When the pointer rests in the menu bar" = "जब पॉइंटर मेनू बार में रुके";
-"When you take a screenshot" = "स्क्रीनशॉट लेने पर";
-"When you copy something" = "कुछ कॉपी करने पर";
-"Features" = "सुविधाएँ";
+"On hover at the top center" = "ऊपर बीच में पॉइंटर रखने पर";
+"After new captures or imports" = "नई कैप्चर या आयात के बाद";
+"After hanging copied items" = "कॉपी की गई चीज़ें टाँगने के बाद";
 "Hang AirDropped Images" = "AirDrop से आई तस्वीरें टाँगें";
 "Hang images that AirDrop saves to Downloads" = "AirDrop जिन तस्वीरों को डाउनलोड फ़ोल्डर में सहेजता है, उन्हें टाँगें";
 "Settings" = "सेटिंग्स";
 "Check for Updates…" = "अपडेट की जाँच करें…";
 "Automatically check for updates" = "अपडेट की जाँच अपने आप करें";
 "Over full screen apps" = "फ़ुल स्क्रीन ऐप्स के ऊपर";
-"Hang what you copy" = "जो कॉपी करें, उसे टाँगें";
+"Clipboard" = "क्लिपबोर्ड";
+"Hang copied images" = "कॉपी की गई तस्वीरें टाँगें";
+"Hang copied text" = "कॉपी किया गया टेक्स्ट टाँगें";
+"Hang copied links" = "कॉपी किए गए लिंक टाँगें";
+"Appearance and sound" = "दिखावट और ध्वनि";
+"Other image sources" = "तस्वीरों के अन्य स्रोत";
+"App" = "ऐप";
+"Stop watching “%@”" = "“%@” पर नज़र रखना बंद करें";
+"%@ (%@)…" = "%@ (%@)…";
 "Hang what you copy too?" = "जो कॉपी करें, उसे भी टाँगें?";
-"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "आप जो तस्वीरें, टेक्स्ट और लिंक कॉपी करते हैं, वे भी रस्सी पर टँग सकते हैं: टेक्स्ट एक नोट की तरह, लिंक अपनी साइट के साथ। सब कुछ इसी Mac पर रहता है, और पासवर्ड फ़ील्ड से कभी कुछ नहीं रखा जाता। इसे मेनू बार में ‘जो कॉपी करें, उसे टाँगें’ में कभी भी बदलें।";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Clipboard in the menu bar." = "आप जो तस्वीरें, टेक्स्ट और लिंक कॉपी करते हैं, वे भी रस्सी पर टँग सकते हैं: टेक्स्ट एक नोट की तरह, लिंक अपनी साइट के साथ। सब कुछ इसी Mac पर रहता है, और पासवर्ड फ़ील्ड से कभी कुछ नहीं रखा जाता। इसे मेनू बार में ‘क्लिपबोर्ड’ में कभी भी बदलें।";
 "Images" = "तस्वीरें";
 "Text" = "टेक्स्ट";
 "Links" = "लिंक";
@@ -76,7 +91,7 @@
 "Save to Desktop" = "डेस्कटॉप पर सेव करें";
 "Discard" = "हटाएँ";
 "Take down" = "उतारें";
-"Move to Trash" = "ट्रैश में ले जाएँ";
+"Move to Deleted Screenshots" = "हटाए गए स्क्रीनशॉट में भेजें";
 "Take down everything to the left" = "बाईं ओर का सब उतारें";
 "Take down everything to the right" = "दाईं ओर का सब उतारें";
 
@@ -109,7 +124,7 @@
 "Links you copy hang on the line too" = "आप जो लिंक कॉपी करते हैं, वे भी रस्सी पर टँगते हैं";
 
 /* Searching the line */
-"Search the line" = "रस्सी पर खोजें";
+"Search screenshots" = "स्क्रीनशॉट खोजें";
 "%d of %d" = "%2$d में से %1$d";
 
 /* Zoom on hover */

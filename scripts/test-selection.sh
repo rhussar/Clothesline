@@ -19,7 +19,7 @@ cat > "$CHECK_APP/Contents/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 SOURCES=()
-for name in FullScreen Line LineView LinePanel PeggedView GrabArea Share Markup Trim QuickLook Localization ScreenshotWatcher SearchIndex NoteSheet Held Markdown; do
+for name in FullScreen Line LineView LinePanel PeggedView GrabArea Share Markup Trim QuickLook Localization ScreenshotWatcher ClipboardWatcher StatusMenuItem DeletedScreenshots SearchIndex NoteSheet Held Markdown; do
     SOURCES+=("Sources/Clothesline/$name.swift")
 done
 swiftc -module-name Clothesline -target "$(uname -m)-apple-macosx14.0" -parse-as-library "${SOURCES[@]}" scripts/test-selection.swift \
