@@ -1,0 +1,23 @@
+name: Windows
+on:
+  push:
+    paths: ['Windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test clipboard round trip
+        shell: powershell
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /target:winexe /out:Clothesline.exe Windows\Clothesline.cs
+          if ($LASTEXITCODE) { exit 1 }
+          $test = Start-Process .\Clothesline.exe -ArgumentList '--test' -Wait -PassThru
+          exit $test.ExitCode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clothesline-Windows
+          path: Clothesline.exe
