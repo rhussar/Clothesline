@@ -1,6 +1,6 @@
 # Clothesline
 
-Clothesline is a macOS menu-bar app that hangs your recent screenshots at the top of the screen. Reach them from your desktop or from a full-screen app.
+Clothesline hangs your recent screenshots at the top of the screen. Reach them from your desktop or from a full-screen app.
 
 ![Three sample captures hanging in Clothesline](docs/clothesline.png)
 
@@ -16,7 +16,15 @@ Clothesline is a macOS menu-bar app that hangs your recent screenshots at the to
 
 [Download ZIP](https://github.com/rhussar/Clothesline/releases/latest/download/Clothesline.zip) · [Release notes](https://github.com/rhussar/Clothesline/releases/latest)
 
-## Features
+[![Download for Windows](docs/windows.svg)](https://github.com/rhussar/Clothesline/releases/download/windows-v0.1.0/Clothesline-Windows.exe)
+
+*Windows 10 or 11 · Portable preview*
+
+1. Open **Clothesline-Windows.exe**. While it runs, Clothesline saves your last 20 clipboard images in `%LOCALAPPDATA%\Clothesline\Recent`.
+2. Press **Windows–Shift–S** and select an area to capture.
+3. Press **Ctrl–Alt–T** or rest the pointer at the top center of the screen. Click an image to copy it or drag it into another app. Right-click the tray icon to quit.
+
+## Mac features
 
 - **Open screenshots folder** opens the capture folder in Finder. Hold **Option** to copy its path instead.
 - **Take everything down** clears loose items from the line. Press **Command–Z** to undo. **Deleted Screenshots** opens the recovery folder or restores selected files. Hold **Option** in the main menu to copy its path. Clothesline removes deleted files after 30 days.
@@ -38,7 +46,9 @@ full-screen app. Use the build instructions if I ask to work on the source.
 
 ## Build from source
 
-Install Xcode or the Xcode Command Line Tools. Use Xcode if the command-line toolchain can't load the SwiftUI macro plugin.
+For Windows, run the build command in [.github/workflows/windows.yml](.github/workflows/windows.yml) from Windows PowerShell with .NET Framework 4.8 installed. The executable opens in the system tray.
+
+For Mac, install Xcode or the Xcode Command Line Tools. Use Xcode if the command-line toolchain can't load the SwiftUI macro plugin.
 
 ```sh
 git clone https://github.com/rhussar/Clothesline.git
